@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <!-- Greeting Header -->
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow" id="today-date">Today</span>
+          <h1 class="page-title" id="greeting-title">Good morning, Friend.</h1>
+          <p class="page-subtitle">Take a quiet moment to notice how your day feels.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="mood-logger.html" class="btn btn-soft">Log Mood</a>
+          <a href="journal.html" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Quick Journal
+          </a>
+        </div>
+      </section>
+
+      <!-- Daily Affirmation / Gentle Quote Card -->
+      <section class="card affirmation-card mb-4">
+        <div class="flex items-center justify-between flex-wrap gap-4" style="position: relative; z-index: 1;">
+          <div style="flex: 1; min-width: 240px;">
+            <span class="badge badge-peach mb-2">Daily Affirmation</span>
+            <p id="daily-quote" class="quote-text">"Peace begins the moment you give yourself permission to slow down."</p>
+          </div>
+          <button type="button" id="new-quote-btn" class="btn btn-soft btn-sm" style="background: var(--surface);">
+            <svg id="refresh-quote-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+            New Quote
+          </button>
+        </div>
+      </section>
+
+      <!-- Gentle Snapshot Metrics -->
+      <section class="grid grid-3 mb-4">
+        <!-- Today's Mood Card -->
+        <article class="card card-hover card-sage flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="card-label">Today's Mood</span>
+            <a href="mood-logger.html" style="font-size: 0.82rem; font-weight: 600; color: var(--sage-dark);" id="mood-cta-link">Check in &rarr;</a>
+          </div>
+          <div id="today-mood-body">
+            <div class="font-serif" style="font-size: 1.55rem; color: var(--text);">Not logged yet</div>
+            <p class="card-desc mt-1">Take 10 seconds to notice how you feel right now.</p>
+          </div>
+        </article>
+
+        <!-- Self-Care Streak Card -->
+        <article class="card card-hover card-peach flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="card-label">Self-Care Streak</span>
+            <span class="badge badge-peach" id="streak-badge">Growing</span>
+          </div>
+          <div>
+            <div class="stat-value"><span id="streak-count">0</span> <span style="font-size: 1.1rem; color: var(--text-soft); font-family: var(--font-sans); font-weight: 500;" id="streak-unit">days</span></div>
+            <p class="card-desc mt-1" id="streak-note">Every quiet check-in counts.</p>
+          </div>
+        </article>
+
+        <!-- Daily Habits Progress Ring Card -->
+        <article class="card card-hover card-gradient-calm flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="card-label">Daily Self-Care</span>
+            <a href="reminders.html" style="font-size: 0.82rem; font-weight: 600; color: var(--sky-dark);">Checklist &rarr;</a>
+          </div>
+          <div class="flex items-center gap-4 mt-1">
+            <div class="progress-ring-wrap" aria-label="Self-care completion progress">
+              <svg viewBox="0 0 80 80">
+                <defs>
+                  <linearGradient id="ringGradDash" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6B9080" />
+                    <stop offset="100%" stop-color="#9EC1CF" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-track" cx="40" cy="40" r="33" />
+                <circle id="dash-ring-fill" class="progress-ring-fill" cx="40" cy="40" r="33" stroke="url(#ringGradDash)" stroke-dasharray="207.35" stroke-dashoffset="207.35" />
+              </svg>
+              <span class="progress-ring-label" id="dash-ring-label">0%</span>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.15;"><span id="habits-done">0</span><span style="color: var(--text-muted); font-size: 1.15rem;"> / <span id="habits-total">5</span></span></div>
+              <p class="card-desc mt-1" id="habits-note">Small habits gently ground your day.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Main Content Split -->
+      <section class="grid grid-asymmetric">
+        <!-- Recent Journal Entries -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="card-title">Recent Reflections</h2>
+              <p class="card-desc">Your latest journal notes</p>
+            </div>
+            <a href="history.html" class="btn btn-ghost btn-sm">View all &rarr;</a>
+          </div>
+          <div id="recent-journals" class="flex-col gap-3"></div>
+        </div>
+
+        <!-- Gentle Actions Rail -->
+        <div class="flex-col gap-4">
+          <!-- Interactive Gratitude Jar Card -->
+          <article class="card jar-card">
+            <div class="jar-visual-row mb-3">
+              <div class="jar-svg-wrap" id="jar-visual" aria-hidden="true">
+                <svg id="jar-svg" width="74" height="88" viewBox="0 0 74 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="22" y="4" width="30" height="9" rx="4" fill="#E8B4A0" fill-opacity="0.85" stroke="#B9765E" stroke-width="1.2"/>
+                  <rect x="19" y="13" width="36" height="5" rx="2.5" fill="#FBF9F6" stroke="#D5CFC5" stroke-width="1.1"/>
+                  <path d="M18 18C14 22 10 28 10 38V68C10 76.8 16.5 82 25 82H49C57.5 82 64 76.8 64 68V38C64 28 60 22 56 18H18Z" fill="rgba(255,255,255,0.72)" stroke="#C9BFA9" stroke-width="1.5"/>
+                  <path d="M16 34C16 28 18 24 20 22" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" stroke-linecap="round"/>
+                  <g id="jar-notes-group"></g>
+                </svg>
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="card-title" style="margin: 0;">Gratitude Jar</h2>
+                  <span class="badge badge-peach" id="jar-count">3 notes</span>
+                </div>
+                <p class="card-desc mt-1">Save tiny good moments to revisit on quieter days.</p>
+              </div>
+            </div>
+
+            <form id="jar-form" class="flex gap-2 mb-3">
+              <label for="jar-input" class="sr-only">One tiny good thing from today</label>
+              <input type="text" id="jar-input" class="input" style="padding: 10px 13px; font-size: 0.9rem; background: var(--surface);" placeholder="e.g., Good chai, finished my lab" maxlength="90" />
+              <button type="submit" class="btn btn-primary btn-sm" style="background: var(--peach-dark); box-shadow: 0 6px 14px -6px rgba(185, 118, 94, 0.55); flex-shrink: 0;">Drop in Jar</button>
+            </form>
+
+            <div id="joy-note-box" class="joy-note-box mb-3" style="display: none;">
+              <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--peach-dark); margin-bottom: 4px;">A Little Joy Note</div>
+              <div id="joy-note-text" class="joy-note-text"></div>
+              <div id="joy-note-date" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 4px;"></div>
+            </div>
+
+            <button type="button" id="pick-joy-btn" class="btn btn-soft btn-sm btn-block" style="background: var(--surface);">
+              Pick a Joy Note
+            </button>
+          </article>
+
+          <div class="card">
+            <h2 class="card-title">Quick Calm Tools</h2>
+            <p class="card-desc mb-3">Choose one small step for right now.</p>
+            <div class="flex-col gap-2">
+              <a href="breathing.html" class="habit-item" style="justify-content: space-between;">
+                <div class="flex items-center gap-3">
+                  <span class="icon-tile icon-sky">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.94rem;">Guided Breathing</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Settle your mind in 1–2 minutes</div>
+                  </div>
+                </div>
+                <span style="color: var(--text-muted);">&rarr;</span>
+              </a>
+
+              <a href="reminders.html" class="habit-item" style="justify-content: space-between;">
+                <div class="flex items-center gap-3">
+                  <span class="icon-tile icon-sage">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.94rem;">Self-Care Checklist</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Gentle reminders for today</div>
+                  </div>
+                </div>
+                <span style="color: var(--text-muted);">&rarr;</span>
+              </a>
+
+              <a href="analytics.html" class="habit-item" style="justify-content: space-between;">
+                <div class="flex items-center gap-3">
+                  <span class="icon-tile icon-peach">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M8 16V10M12 16V6M16 16v-4"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.94rem;">Mood Trends</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">See gentle weekly patterns</div>
+                  </div>
+                </div>
+                <span style="color: var(--text-muted);">&rarr;</span>
+              </a>
+
+              <a href="helplines.html" class="habit-item" style="justify-content: space-between;">
+                <div class="flex items-center gap-3">
+                  <span class="icon-tile icon-lavender">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.94rem;">Support &amp; Helplines</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Someone is always here to listen</div>
+                  </div>
+                </div>
+                <span style="color: var(--text-muted);">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+
+      document.getElementById('today-date').textContent = SM.formatDate(SM.todayStr(), {
+        weekday: 'long', month: 'long', day: 'numeric'
+      });
+      document.getElementById('greeting-title').textContent = `${SM.getGreeting()}, ${SM.getUserName()}.`;
+
+      // Daily Affirmation / Quote with refresh
+      const quoteEl = document.getElementById('daily-quote');
+      const refreshBtn = document.getElementById('new-quote-btn');
+      const refreshIcon = document.getElementById('refresh-quote-icon');
+      let currentQuote = SM.getDailyQuote();
+      quoteEl.textContent = `"${currentQuote}"`;
+
+      refreshBtn.addEventListener('click', () => {
+        refreshIcon.classList.remove('spin-once');
+        void refreshIcon.offsetWidth;
+        refreshIcon.classList.add('spin-once');
+        quoteEl.classList.add('fading');
+        setTimeout(() => {
+          currentQuote = SM.getRandomQuote(currentQuote);
+          quoteEl.textContent = `"${currentQuote}"`;
+          quoteEl.classList.remove('fading');
+        }, 200);
+      });
+
+      function renderDashboard() {
+        // Today's mood
+        const todayMood = SM.getTodayMood();
+        const moodBody = document.getElementById('today-mood-body');
+        const moodCta = document.getElementById('mood-cta-link');
+        if (todayMood) {
+          const m = SM.MOODS[todayMood.mood] || SM.MOODS.calm;
+          moodCta.textContent = 'Update →';
+          moodBody.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: ${m.bg}; color: ${m.color}; box-shadow: var(--shadow-xs);">${m.icon}</div>
+              <div>
+                <div class="font-serif" style="font-size: 1.55rem; line-height: 1.15;">${m.label}</div>
+                <div style="font-size: 0.84rem; color: var(--text-soft);">Intensity ${todayMood.intensity}/10</div>
+              </div>
+            </div>
+            ${todayMood.tags.length ? `<div class="flex flex-wrap gap-1 mt-3">${todayMood.tags.slice(0, 3).map(t => `<span class="badge badge-peach">${SM.escapeHTML(t)}</span>`).join('')}</div>` : ''}
+          `;
+        } else {
+          moodCta.textContent = 'Check in →';
+        }
+
+        // Streak
+        const streak = SM.calculateStreak();
+        document.getElementById('streak-count').textContent = streak;
+        document.getElementById('streak-unit').textContent = streak === 1 ? 'day' : 'days';
+        document.getElementById('streak-badge').textContent = streak >= 7 ? 'Steady!' : (streak >= 3 ? 'Warm Glow' : 'Start Soft');
+        document.getElementById('streak-note').textContent =
+          streak > 0 ? 'Keep showing up softly, one day at a time.' : 'Log a mood or habit to begin your streak.';
+
+        // Habits progress ring
+        const today = SM.todayStr();
+        const habits = SM.getHabits();
+        const done = habits.filter(h => (h.completedDates || []).includes(today)).length;
+        const pct = habits.length ? Math.round((done / habits.length) * 100) : 0;
+        const circ = 2 * Math.PI * 33;
+        document.getElementById('dash-ring-fill').style.strokeDashoffset = circ * (1 - pct / 100);
+        document.getElementById('dash-ring-label').textContent = `${pct}%`;
+        document.getElementById('habits-done').textContent = done;
+        document.getElementById('habits-total').textContent = habits.length;
+        document.getElementById('habits-note').textContent =
+          habits.length && done === habits.length
+            ? 'All gentle habits done today.'
+            : 'Small habits ground your day.';
+
+        // Recent journals
+        const journals = SM.getJournals().slice(0, 3);
+        const container = document.getElementById('recent-journals');
+        if (!journals.length) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding: 30px 12px;">
+              <div class="empty-icon" style="background: var(--sky-soft); color: var(--sky-dark);">${SM.ICONS.pen}</div>
+              <div class="empty-title">Your journal is waiting</div>
+              <p class="empty-desc">Write a few quiet lines about today, or explore with a gentle set of sample entries.</p>
+              <div class="flex flex-wrap gap-2 mt-2" style="justify-content: center;">
+                <a href="journal.html" class="btn btn-primary btn-sm">Write First Entry</a>
+                <button type="button" id="load-demo-btn" class="btn btn-soft btn-sm">Try Sample Data</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('load-demo-btn')?.addEventListener('click', () => {
+            SM.seedSampleData();
+            SM.showToast('Sample wellness entries added');
+            renderDashboard();
+          });
+        } else {
+          container.innerHTML = journals.map(j => `
+            <a href="history.html" class="card card-compact card-hover" style="box-shadow: none; background: var(--bg); display: block;">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${SM.formatDate(j.date, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                ${SM.moodPillHTML(j.mood)}
+              </div>
+              <div class="font-serif" style="font-size: 1.15rem; margin-top: 8px; color: var(--text);">${SM.escapeHTML(j.title)}</div>
+              <p class="card-desc mt-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${SM.escapeHTML(j.content)}</p>
+            </a>
+          `).join('');
+        }
+      }
+
+      // Gratitude Jar Widget
+      const jarNotesGroup = document.getElementById('jar-notes-group');
+      const jarSvg = document.getElementById('jar-svg');
+      const jarCountEl = document.getElementById('jar-count');
+      const jarInput = document.getElementById('jar-input');
+      const joyBox = document.getElementById('joy-note-box');
+      const joyText = document.getElementById('joy-note-text');
+      const joyDate = document.getElementById('joy-note-date');
+      let lastJoyId = null;
+
+      const NOTE_COLORS = {
+        peach: '#E8B4A0',
+        sky: '#9EC1CF',
+        sage: '#6B9080',
+        lavender: '#9B8EA9'
+      };
+
+      const NOTE_SLOTS = [
+        { x: 20, y: 66, r: -10 },
+        { x: 36, y: 67, r: 8 },
+        { x: 48, y: 64, r: -14 },
+        { x: 25, y: 54, r: 12 },
+        { x: 42, y: 53, r: -6 },
+        { x: 18, y: 45, r: -18 },
+        { x: 34, y: 43, r: 14 },
+        { x: 49, y: 46, r: -8 },
+        { x: 28, y: 34, r: 9 }
+      ];
+
+      function renderJar(dropLast = false) {
+        const notes = SM.getGratitude();
+        jarCountEl.textContent = `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`;
+        const visible = notes.slice(0, NOTE_SLOTS.length);
+        jarNotesGroup.innerHTML = visible.map((n, i) => {
+          const slot = NOTE_SLOTS[i];
+          const color = NOTE_COLORS[n.tone] || '#E8B4A0';
+          const cls = dropLast && i === 0 ? 'class="jar-note-drop"' : '';
+          return `<g ${cls} transform="translate(${slot.x} ${slot.y}) rotate(${slot.r})">
+            <rect width="14" height="9" rx="2.5" fill="${color}" fill-opacity="0.88" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
+          </g>`;
+        }).join('');
+      }
+
+      document.getElementById('jar-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = jarInput.value.trim();
+        if (!text) {
+          SM.showToast('Write a tiny good thing first', 'lavender');
+          jarInput.focus();
+          return;
+        }
+        const added = SM.addGratitude(text);
+        jarInput.value = '';
+        renderJar(true);
+        jarSvg.classList.remove('jar-wiggle');
+        void jarSvg.offsetWidth;
+        jarSvg.classList.add('jar-wiggle');
+        SM.showToast('Dropped into your Gratitude Jar');
+        if (added) {
+          lastJoyId = added.id;
+          joyText.textContent = `"${added.text}"`;
+          joyDate.textContent = 'Added just now';
+          joyBox.style.display = 'block';
+          joyBox.classList.remove('pop');
+          void joyBox.offsetWidth;
+          joyBox.classList.add('pop');
+        }
+      });
+
+      document.getElementById('pick-joy-btn').addEventListener('click', () => {
+        const note = SM.pickRandomGratitude(lastJoyId);
+        if (!note) return;
+        lastJoyId = note.id;
+        joyText.textContent = `"${note.text}"`;
+        joyDate.textContent = note.date ? SM.formatDate(note.date, { month: 'short', day: 'numeric' }) : '';
+        joyBox.style.display = 'block';
+        joyBox.classList.remove('pop');
+        void joyBox.offsetWidth;
+        joyBox.classList.add('pop');
+        jarSvg.classList.remove('jar-wiggle');
+        void jarSvg.offsetWidth;
+        jarSvg.classList.add('jar-wiggle');
+      });
+
+      renderJar();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>

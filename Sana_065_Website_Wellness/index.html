@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SereneMind — Mental Wellness &amp; Daily Mood Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var cu = JSON.parse(localStorage.getItem('serenemind_current_user') || 'null');
+        var skey = cu && cu.email ? 'serenemind_settings_' + cu.email.toLowerCase() : 'serenemind_settings';
+        var s = JSON.parse(localStorage.getItem(skey) || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="welcome-body">
+  <!-- Subtle Animated Floating Pastel Blobs -->
+  <div class="blob-field" aria-hidden="true">
+    <span class="blob blob-sage"></span>
+    <span class="blob blob-peach"></span>
+    <span class="blob blob-sky"></span>
+    <span class="blob blob-lavender"></span>
+  </div>
+
+  <main class="welcome-wrap" style="max-width: 960px;">
+    <!-- Top Theme Bar -->
+    <header class="welcome-topbar">
+      <a href="index.html" class="brand" aria-label="SereneMind">
+        <span class="brand-logo" id="topbar-logo"></span>
+        <span>SereneMind</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="helplines.html" class="btn btn-ghost btn-sm">Support</a>
+        <button type="button" id="welcome-theme-btn" class="nav-icon-btn" title="Toggle calm dark mode" aria-label="Toggle calm dark mode"></button>
+      </div>
+    </header>
+
+    <!-- Centered Auth Gate -->
+    <section class="auth-center-wrap" aria-live="polite">
+      <!-- 1. WELCOME GATE CARD -->
+      <div id="view-welcome" class="auth-card" style="text-align: center;">
+        <div class="flex" style="justify-content: center; margin-bottom: 16px;">
+          <span class="brand-logo" id="welcome-card-logo" style="width: 56px; height: 56px;"></span>
+        </div>
+
+        <h1 class="font-serif" style="font-size: 2.2rem; font-weight: 500;">SereneMind</h1>
+        <p class="card-desc mt-1" style="font-size: 1rem;">Your calm space to reflect.</p>
+
+        <!-- Shown when no user is logged in -->
+        <div id="welcome-guest-actions" class="flex-col gap-3 mt-4">
+          <button type="button" id="go-signup-btn" class="btn btn-primary btn-lg btn-block">Sign Up</button>
+          <button type="button" id="go-login-btn" class="btn btn-outline btn-lg btn-block">Log In</button>
+        </div>
+
+        <!-- Shown when a user is already logged in -->
+        <div id="welcome-user-actions" class="flex-col gap-3 mt-4" style="display: none;">
+          <div class="card card-compact card-sage" style="text-align: left; box-shadow: none;">
+            <div class="card-label" style="color: var(--sage-dark);">Signed in as</div>
+            <div class="font-serif" style="font-size: 1.35rem; margin-top: 2px;" id="welcome-user-name"></div>
+            <div style="font-size: 0.84rem; color: var(--text-soft);" id="welcome-user-email"></div>
+          </div>
+          <a href="dashboard.html" class="btn btn-primary btn-lg btn-block">Enter Sanctuary &rarr;</a>
+          <button type="button" id="welcome-logout-btn" class="btn btn-outline btn-sm btn-block">Log Out</button>
+        </div>
+
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 20px;">
+          Demo prototype: accounts stored locally in browser.
+        </p>
+      </div>
+
+      <!-- 2. SIGN UP VIEW (3 Fields) -->
+      <div id="view-signup" class="auth-card" style="display: none;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <button type="button" class="auth-logo-btn" data-back-welcome aria-label="Back to Welcome">
+            <span class="brand-logo" id="signup-logo" style="width: 48px; height: 48px;"></span>
+          </button>
+          <h2 class="font-serif mt-2" style="font-size: 1.75rem;">Create your space</h2>
+          <p class="card-desc mt-1">Your journal and moods stay private to this account.</p>
+        </div>
+
+        <form id="signup-form" class="flex-col gap-3" novalidate autocomplete="off">
+          <div class="field">
+            <label for="signup-name" class="field-label">Full Name</label>
+            <input type="text" id="signup-name" class="input" placeholder="e.g., Sana" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label for="signup-email" class="field-label">Email Address</label>
+            <input type="email" id="signup-email" class="input" placeholder="you@example.com" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label for="signup-password" class="field-label">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="signup-password" class="input" placeholder="At least 6 characters" autocomplete="new-password" required />
+              <button type="button" class="password-toggle" data-toggle-pw="signup-password" aria-label="Show password"></button>
+            </div>
+          </div>
+
+          <div id="signup-error" class="auth-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-1">Sign Up</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-soft);">
+          Already have an account?
+          <button type="button" id="switch-to-login" class="btn btn-ghost btn-sm" style="padding: 4px 8px; color: var(--sage-dark); font-weight: 600;">Log In</button>
+        </div>
+      </div>
+
+      <!-- 3. LOG IN VIEW (2 Fields) -->
+      <div id="view-login" class="auth-card" style="display: none;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <button type="button" class="auth-logo-btn" data-back-welcome aria-label="Back to Welcome">
+            <span class="brand-logo" id="login-logo" style="width: 48px; height: 48px;"></span>
+          </button>
+          <h2 class="font-serif mt-2" style="font-size: 1.75rem;">Welcome back</h2>
+          <p class="card-desc mt-1">Sign in to open your personal sanctuary.</p>
+        </div>
+
+        <form id="login-form" class="flex-col gap-3" novalidate autocomplete="off">
+          <div class="field">
+            <label for="login-email" class="field-label">Email Address</label>
+            <input type="email" id="login-email" class="input" placeholder="you@example.com" autocomplete="off" required />
+          </div>
+
+          <div class="field">
+            <label for="login-password" class="field-label">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" class="input" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="password-toggle" data-toggle-pw="login-password" aria-label="Show password"></button>
+            </div>
+          </div>
+
+          <div id="login-error" class="auth-error" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-1">Log In</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--text-soft);">
+          Don't have an account?
+          <button type="button" id="switch-to-signup" class="btn btn-ghost btn-sm" style="padding: 4px 8px; color: var(--sage-dark); font-weight: 600;">Sign Up</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Highlight Quick Preview Strip -->
+    <section class="feature-strip" aria-label="SereneMind highlights">
+      <a href="mood-logger.html" class="feature-pill-card">
+        <span class="icon-tile icon-peach">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 14.5c.8.8 1.8 1.2 3 1.2s2.2-.4 3-1.2"/><path d="M9 10h.01M15 10h.01"/></svg>
+        </span>
+        <div>
+          <div style="font-weight: 600; font-size: 0.94rem;">Mood Check-ins</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Quick daily tags &amp; trends</div>
+        </div>
+      </a>
+
+      <a href="journal.html" class="feature-pill-card">
+        <span class="icon-tile icon-sage">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </span>
+        <div>
+          <div style="font-weight: 600; font-size: 0.94rem;">Private Journal</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Saved locally on your device</div>
+        </div>
+      </a>
+
+      <a href="breathing.html" class="feature-pill-card">
+        <span class="icon-tile icon-sky">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <div>
+          <div style="font-weight: 600; font-size: 0.94rem;">Guided Breathing</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Calm resets anytime</div>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+
+      const EYE_OPEN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const EYE_CLOSED = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.71 6.73C4.4 8.27 2.84 10.67 2 12c1.73 2.86 5.1 7 10 7 1.85 0 3.53-.5 4.98-1.3"/><path d="M10.58 10.58a3 3 0 0 0 4.24 4.24"/><path d="M9.88 5.24A10.94 10.94 0 0 1 12 5c4.9 0 8.27 4.14 10 7-.54.9-1.26 1.93-2.16 2.9"/></svg>';
+
+      // Render custom 3-petal lotus-and-moon logo
+      ['topbar-logo', 'welcome-card-logo', 'signup-logo', 'login-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = SM.ICONS.brandLogo;
+      });
+
+      // Theme toggle
+      const themeBtn = document.getElementById('welcome-theme-btn');
+      const syncThemeBtn = () => {
+        const isDark = SM.getSettings().theme === 'dark';
+        themeBtn.innerHTML = isDark ? SM.ICONS.sun : SM.ICONS.moon;
+      };
+      syncThemeBtn();
+      themeBtn.addEventListener('click', () => {
+        const next = SM.getSettings().theme === 'dark' ? 'light' : 'dark';
+        SM.saveSettings({ theme: next });
+        syncThemeBtn();
+      });
+
+      // Password eye toggles
+      document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+        btn.innerHTML = EYE_OPEN;
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.togglePw);
+          if (!input) return;
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.innerHTML = isPw ? EYE_CLOSED : EYE_OPEN;
+          btn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+        });
+      });
+
+      const viewWelcome = document.getElementById('view-welcome');
+      const viewSignup = document.getElementById('view-signup');
+      const viewLogin = document.getElementById('view-login');
+
+      const signupName = document.getElementById('signup-name');
+      const signupEmail = document.getElementById('signup-email');
+      const signupPw = document.getElementById('signup-password');
+      const signupErr = document.getElementById('signup-error');
+
+      const loginEmail = document.getElementById('login-email');
+      const loginPw = document.getElementById('login-password');
+      const loginErr = document.getElementById('login-error');
+
+      function clearAuthForms() {
+        signupName.value = '';
+        signupEmail.value = '';
+        signupPw.value = '';
+        signupPw.type = 'password';
+        signupErr.textContent = '';
+        signupErr.classList.remove('show');
+
+        loginEmail.value = '';
+        loginPw.value = '';
+        loginPw.type = 'password';
+        loginErr.textContent = '';
+        loginErr.classList.remove('show');
+
+        document.querySelectorAll('[data-toggle-pw]').forEach(b => {
+          b.innerHTML = EYE_OPEN;
+          b.setAttribute('aria-label', 'Show password');
+        });
+      }
+
+      function syncWelcomeState() {
+        const curr = SM.getCurrentUser();
+        const guestBox = document.getElementById('welcome-guest-actions');
+        const userBox = document.getElementById('welcome-user-actions');
+        if (curr && curr.email) {
+          guestBox.style.display = 'none';
+          userBox.style.display = 'flex';
+          document.getElementById('welcome-user-name').textContent = curr.name;
+          document.getElementById('welcome-user-email').textContent = curr.email;
+        } else {
+          guestBox.style.display = 'flex';
+          userBox.style.display = 'none';
+        }
+      }
+
+      function showView(name) {
+        clearAuthForms();
+        viewWelcome.style.display = name === 'welcome' ? 'block' : 'none';
+        viewSignup.style.display = name === 'signup' ? 'block' : 'none';
+        viewLogin.style.display = name === 'login' ? 'block' : 'none';
+        if (name === 'welcome') syncWelcomeState();
+        if (name === 'signup') signupName.focus();
+        if (name === 'login') loginEmail.focus();
+      }
+
+      document.getElementById('go-signup-btn').addEventListener('click', () => showView('signup'));
+      document.getElementById('go-login-btn').addEventListener('click', () => showView('login'));
+      document.getElementById('switch-to-login').addEventListener('click', () => showView('login'));
+      document.getElementById('switch-to-signup').addEventListener('click', () => showView('signup'));
+      document.querySelectorAll('[data-back-welcome]').forEach(btn => {
+        btn.addEventListener('click', () => showView('welcome'));
+      });
+
+      document.getElementById('welcome-logout-btn').addEventListener('click', () => {
+        SM.logOut();
+        SM.applyPreferences();
+        showView('welcome');
+        SM.showToast('Signed out', 'lavender');
+      });
+
+      // Sign Up Submit
+      document.getElementById('signup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = SM.signUp({
+          name: signupName.value,
+          email: signupEmail.value,
+          password: signupPw.value
+        });
+        if (!res.ok) {
+          signupErr.textContent = res.error;
+          signupErr.classList.add('show');
+          return;
+        }
+        clearAuthForms();
+        window.location.href = 'dashboard.html';
+      });
+
+      // Log In Submit
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = SM.logIn({
+          email: loginEmail.value,
+          password: loginPw.value
+        });
+        if (!res.ok) {
+          loginErr.textContent = res.error;
+          loginErr.classList.add('show');
+          return;
+        }
+        clearAuthForms();
+        window.location.href = 'dashboard.html';
+      });
+
+      syncWelcomeState();
+    });
+  </script>
+</body>
+</html>

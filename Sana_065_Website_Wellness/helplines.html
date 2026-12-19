@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support &amp; Helplines — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">You Are Not Alone</span>
+          <h1 class="page-title">Support &amp; Helplines</h1>
+          <p class="page-subtitle">Reaching out to someone who listens is a sign of care and strength.</p>
+        </div>
+        <a href="breathing.html" class="btn btn-soft btn-sm">Take a Breath First</a>
+      </section>
+
+      <!-- Comforting Banner -->
+      <section class="card card-lg card-gradient-calm mb-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div style="max-width: 640px;">
+            <h2 class="font-serif" style="font-size: 1.65rem;">If things feel overwhelming right now</h2>
+            <p style="color: var(--text-soft); margin-top: 8px; font-size: 0.98rem;">
+              You do not have to carry heavy feelings in silence. If you are in immediate danger, please call your local emergency number right away, or connect with a free, confidential helpline below.
+            </p>
+          </div>
+          <a href="tel:988" class="btn btn-lavender btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call 988 (US/CA)
+          </a>
+        </div>
+      </section>
+
+      <!-- Helpline Cards -->
+      <section class="grid grid-2 mb-4">
+        <article class="card card-hover flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="badge badge-sky">United States &amp; Canada</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">24/7 · Free</span>
+            </div>
+            <h3 class="font-serif mt-2" style="font-size: 1.35rem;">988 Suicide &amp; Crisis Lifeline</h3>
+            <p class="card-desc mt-1">Confidential call or text support whenever you are in emotional distress or need someone to talk to.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <a href="tel:988" class="btn btn-primary btn-sm">Call 988</a>
+            <a href="sms:741741" class="btn btn-soft btn-sm">Text HOME to 741741</a>
+          </div>
+        </article>
+
+        <article class="card card-hover flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="badge badge-lavender">United Kingdom</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">24/7 · Free</span>
+            </div>
+            <h3 class="font-serif mt-2" style="font-size: 1.35rem;">Samaritans &amp; NHS 111</h3>
+            <p class="card-desc mt-1">Friendly, non-judgmental listening anytime day or night, plus urgent mental health guidance.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <a href="tel:116123" class="btn btn-primary btn-sm">Call 116 123</a>
+            <a href="tel:111" class="btn btn-soft btn-sm">NHS 111</a>
+          </div>
+        </article>
+
+        <article class="card card-hover flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="badge badge-sage">Pakistan</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Confidential</span>
+            </div>
+            <h3 class="font-serif mt-2" style="font-size: 1.35rem;">Umang Mental Health Helpline</h3>
+            <p class="card-desc mt-1">Free psychological support across Pakistan with compassionate listeners ready to help.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <a href="tel:+923117786264" class="btn btn-primary btn-sm">0311-7786264</a>
+            <a href="tel:1098" class="btn btn-soft btn-sm">Madadgaar 1098</a>
+          </div>
+        </article>
+
+        <article class="card card-hover flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="badge badge-peach">Worldwide</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Global Directory</span>
+            </div>
+            <h3 class="font-serif mt-2" style="font-size: 1.35rem;">Find A Helpline</h3>
+            <p class="card-desc mt-1">Free, confidential crisis and mental wellness lines listed by country and language worldwide.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Browse Directory &nearr;</a>
+            <a href="tel:112" class="btn btn-soft btn-sm">Emergency 112 / 911</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Gentle 5-4-3-2-1 Grounding Exercise -->
+      <section class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div>
+            <h2 class="card-title">5-4-3-2-1 Gentle Grounding</h2>
+            <p class="card-desc">Tap each sense slowly as you notice it around you.</p>
+          </div>
+          <button type="button" id="reset-grounding" class="btn btn-ghost btn-sm">Reset</button>
+        </div>
+        <div class="flex-col gap-2" id="grounding-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+      const STEPS = [
+        { count: 5, text: 'Things you can see around you' },
+        { count: 4, text: 'Things you can gently touch or feel' },
+        { count: 3, text: 'Soft sounds you can hear' },
+        { count: 2, text: 'Scents you notice in the air' },
+        { count: 1, text: 'Slow, calming breath in and out' }
+      ];
+      const done = new Set();
+      const wrap = document.getElementById('grounding-list');
+
+      function render() {
+        wrap.innerHTML = STEPS.map((s, idx) => {
+          const isDone = done.has(idx);
+          return `
+            <button type="button" class="habit-item ${isDone ? 'completed' : ''}" data-idx="${idx}" style="width: 100%; text-align: left;">
+              <span class="habit-check" style="font-size: 0.82rem; font-weight: 700; color: ${isDone ? '#fff' : 'var(--text-soft)'};">${isDone ? SM.ICONS.check : s.count}</span>
+              <span class="habit-text">${s.text}</span>
+            </button>
+          `;
+        }).join('');
+        wrap.querySelectorAll('[data-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.idx);
+            if (done.has(i)) done.delete(i); else done.add(i);
+            render();
+            if (done.size === STEPS.length) SM.showToast('You are grounded in this moment');
+          });
+        });
+      }
+
+      document.getElementById('reset-grounding').addEventListener('click', () => {
+        done.clear();
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

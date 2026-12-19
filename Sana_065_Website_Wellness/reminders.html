@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Care Reminders — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container container-narrow">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Daily Checklist</span>
+          <h1 class="page-title">Self-Care Reminders</h1>
+          <p class="page-subtitle">Gentle little habits that help keep your day grounded.</p>
+        </div>
+        <button type="button" id="reset-today-btn" class="btn btn-soft btn-sm">Uncheck Today</button>
+      </section>
+
+      <!-- Progress Summary with Ring & Smooth Bar -->
+      <section class="card card-gradient-sage-sky mb-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div class="flex items-center gap-4">
+            <div class="progress-ring-wrap" aria-label="Daily habit completion ring">
+              <svg viewBox="0 0 80 80">
+                <defs>
+                  <linearGradient id="ringGradRem" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#9EC1CF" />
+                    <stop offset="100%" stop-color="#6B9080" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-track" cx="40" cy="40" r="33" />
+                <circle id="habit-ring-fill" class="progress-ring-fill" cx="40" cy="40" r="33" stroke="url(#ringGradRem)" stroke-dasharray="207.35" stroke-dashoffset="207.35" />
+              </svg>
+              <span class="progress-ring-label" id="habit-pct">0%</span>
+            </div>
+            <div>
+              <div class="card-label" style="color: var(--sky-dark);">Today's progress</div>
+              <div class="font-serif" style="font-size: 1.6rem; margin-top: 2px;" id="habit-summary">0 of 0 completed</div>
+            </div>
+          </div>
+          <span class="badge badge-peach" id="habit-status-badge">Gentle pace</span>
+        </div>
+        <div class="progress-track mt-3" style="height: 10px;">
+          <div class="progress-fill" id="habit-progress-bar" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <!-- Add New Habit Form -->
+      <form id="add-habit-form" class="card card-compact mb-4">
+        <div class="flex flex-wrap gap-2">
+          <label for="new-habit-input" class="sr-only">New self-care habit</label>
+          <input type="text" id="new-habit-input" class="input" style="flex: 1; min-width: 200px;" placeholder="Add a small habit (e.g., Stretch for 5 minutes)..." maxlength="80" />
+          <label for="new-habit-time" class="sr-only">Preferred time</label>
+          <select id="new-habit-time" class="select" style="width: auto; min-width: 132px;">
+            <option value="Anytime">Anytime</option>
+            <option value="Morning">Morning</option>
+            <option value="Midday">Midday</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+            <option value="Night">Night</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </form>
+
+      <!-- Habits List -->
+      <section id="habits-list" class="flex-col gap-2"></section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+      const today = SM.todayStr();
+
+      function render() {
+        const habits = SM.getHabits();
+        const doneCount = habits.filter(h => (h.completedDates || []).includes(today)).length;
+        const pct = habits.length ? Math.round((doneCount / habits.length) * 100) : 0;
+
+        document.getElementById('habit-summary').textContent = `${doneCount} of ${habits.length} completed`;
+        document.getElementById('habit-pct').textContent = `${pct}%`;
+        document.getElementById('habit-progress-bar').style.width = `${pct}%`;
+        const circ = 2 * Math.PI * 33;
+        const ringEl = document.getElementById('habit-ring-fill');
+        if (ringEl) ringEl.style.strokeDashoffset = circ * (1 - pct / 100);
+        const badgeEl = document.getElementById('habit-status-badge');
+        if (badgeEl) {
+          badgeEl.textContent = pct === 100 && habits.length ? 'All done today!' : (pct >= 50 ? 'Lovely rhythm' : 'Gentle pace');
+        }
+
+        const listEl = document.getElementById('habits-list');
+        if (!habits.length) {
+          listEl.innerHTML = `
+            <div class="card empty-state">
+              <div class="empty-icon">${SM.ICONS.sparkle}</div>
+              <div class="empty-title">A blank canvas</div>
+              <p class="empty-desc">Add one small, kind habit to check off today.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const timeTone = { Morning: 'sky', Midday: 'sage', Afternoon: 'peach', Evening: 'lavender', Night: 'lavender', Anytime: 'sky' };
+        const catBadge = (h) => {
+          const lower = (h.text || '').toLowerCase();
+          if (lower.includes('water') || lower.includes('hydrat')) return 'sky';
+          if (lower.includes('walk') || lower.includes('stretch') || lower.includes('move')) return 'sage';
+          if (lower.includes('gratit') || lower.includes('appreciat') || lower.includes('smile')) return 'peach';
+          if (lower.includes('breath') || lower.includes('screen') || lower.includes('rest')) return 'lavender';
+          return timeTone[h.time] || 'sky';
+        };
+
+        listEl.innerHTML = habits.map(h => {
+          const isDone = (h.completedDates || []).includes(today);
+          const tone = catBadge(h);
+          return `
+            <div class="habit-item ${isDone ? 'completed' : ''}">
+              <button type="button" class="habit-check" data-toggle="${h.id}" aria-pressed="${isDone}" aria-label="Mark ${SM.escapeHTML(h.text)} as ${isDone ? 'not done' : 'done'}">
+                ${isDone ? SM.ICONS.check : ''}
+              </button>
+              <span class="habit-text">${SM.escapeHTML(h.text)}</span>
+              <span class="badge badge-${tone}">${SM.escapeHTML(h.time || 'Anytime')}</span>
+              <button type="button" class="nav-icon-btn" data-delete="${h.id}" aria-label="Delete habit" title="Delete habit">${SM.ICONS.trash}</button>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const list = SM.getHabits();
+            const target = list.find(x => x.id === btn.dataset.toggle);
+            if (!target) return;
+            target.completedDates = target.completedDates || [];
+            const idx = target.completedDates.indexOf(today);
+            if (idx >= 0) {
+              target.completedDates.splice(idx, 1);
+            } else {
+              target.completedDates.push(today);
+              SM.showToast('Small step completed');
+            }
+            SM.saveHabits(list);
+            render();
+          });
+        });
+
+        listEl.querySelectorAll('[data-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const next = SM.getHabits().filter(x => x.id !== btn.dataset.delete);
+            SM.saveHabits(next);
+            SM.showToast('Reminder removed', 'lavender');
+            render();
+          });
+        });
+      }
+
+      document.getElementById('add-habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-habit-input');
+        const timeSel = document.getElementById('new-habit-time');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const list = SM.getHabits();
+        list.push({
+          id: SM.uid('habit'),
+          text,
+          time: timeSel.value,
+          category: 'Custom',
+          completedDates: []
+        });
+        SM.saveHabits(list);
+        input.value = '';
+        SM.showToast('New habit added');
+        render();
+      });
+
+      document.getElementById('reset-today-btn').addEventListener('click', () => {
+        const list = SM.getHabits().map(h => ({
+          ...h,
+          completedDates: (h.completedDates || []).filter(d => d !== today)
+        }));
+        SM.saveHabits(list);
+        SM.showToast('Today’s checkmarks cleared', 'lavender');
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

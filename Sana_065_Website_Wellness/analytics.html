@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Analytics — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Gentle Insights</span>
+          <h1 class="page-title">Mood Analytics &amp; Trends</h1>
+          <p class="page-subtitle">A calm overview of your emotional rhythm — patterns to notice, never to judge.</p>
+        </div>
+        <a href="mood-logger.html" class="btn btn-primary btn-sm">Log Today's Mood</a>
+      </section>
+
+      <div id="analytics-empty" class="card empty-state" style="display: none;">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M8 16V10M12 16V6M16 16v-4"/></svg>
+        </div>
+        <div class="empty-title">No mood patterns yet</div>
+        <p class="empty-desc">Log a couple of check-ins to see your visual charts, or load sample data to preview how your trends look.</p>
+        <div class="flex flex-wrap gap-2 mt-2" style="justify-content: center;">
+          <a href="mood-logger.html" class="btn btn-primary btn-sm">Log First Mood</a>
+          <button type="button" id="analytics-demo-btn" class="btn btn-soft btn-sm">Load Sample Data</button>
+        </div>
+      </div>
+
+      <div id="analytics-content">
+        <!-- Top KPI Row -->
+        <section class="grid grid-4 mb-4">
+          <article class="card card-compact card-hover card-sky">
+            <div class="card-label">Total Check-Ins</div>
+            <div class="stat-value mt-2" id="stat-total">0</div>
+            <div class="stat-label">mood logs saved</div>
+          </article>
+          <article class="card card-compact card-hover card-sage">
+            <div class="card-label">Top Mood</div>
+            <div class="stat-value mt-2" id="stat-top-mood">—</div>
+            <div class="stat-label">most frequent feeling</div>
+          </article>
+          <article class="card card-compact card-hover card-peach">
+            <div class="card-label">Avg Intensity</div>
+            <div class="stat-value mt-2" id="stat-avg-intensity">—</div>
+            <div class="stat-label">out of 10</div>
+          </article>
+          <article class="card card-compact card-hover card-lavender">
+            <div class="card-label">Journal Entries</div>
+            <div class="stat-value mt-2" id="stat-journals">0</div>
+            <div class="stat-label">reflections written</div>
+          </article>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="grid grid-2 mb-4">
+          <!-- Pie / Donut Breakdown -->
+          <article class="card">
+            <h2 class="card-title">Mood Breakdown</h2>
+            <p class="card-desc mb-3">Share of each feeling across your logs</p>
+            <div class="donut-wrap">
+              <div class="donut-chart" id="mood-donut" role="img" aria-label="Mood breakdown pie chart">
+                <div class="donut-hole">
+                  <span style="font-family: var(--font-serif); font-size: 1.7rem; line-height: 1;" id="donut-center-val">0</span>
+                  <span style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">logs</span>
+                </div>
+              </div>
+              <div id="donut-legend" class="flex-col gap-2" style="min-width: 150px;"></div>
+            </div>
+          </article>
+
+          <!-- Last 7 Days Bar Chart -->
+          <article class="card">
+            <h2 class="card-title">Past 7 Days</h2>
+            <p class="card-desc mb-2">Daily mood tone &amp; check-in balance</p>
+            <div id="week-chart" class="week-chart"></div>
+          </article>
+        </section>
+
+        <!-- Distribution Bars & Frequent Tags -->
+        <section class="grid grid-asymmetric">
+          <article class="card">
+            <h2 class="card-title">Frequency by Mood</h2>
+            <p class="card-desc mb-3">Counts and percentages</p>
+            <div id="mood-bars" class="flex-col gap-3"></div>
+          </article>
+
+          <article class="card">
+            <h2 class="card-title">Common Tags</h2>
+            <p class="card-desc mb-3">Themes you noticed most often</p>
+            <div id="tag-cloud" class="flex flex-wrap gap-2"></div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+
+      function render() {
+        const moods = SM.getMoods();
+        const journals = SM.getJournals();
+        const emptyEl = document.getElementById('analytics-empty');
+        const contentEl = document.getElementById('analytics-content');
+
+        if (!moods.length) {
+          emptyEl.style.display = 'flex';
+          contentEl.style.display = 'none';
+          return;
+        }
+        emptyEl.style.display = 'none';
+        contentEl.style.display = 'block';
+
+        // Count by mood
+        const counts = { radiant: 0, calm: 0, okay: 0, anxious: 0, low: 0 };
+        const tagCounts = {};
+        let intensitySum = 0;
+
+        moods.forEach(m => {
+          counts[m.mood] = (counts[m.mood] || 0) + 1;
+          intensitySum += Number(m.intensity) || 5;
+          (m.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        });
+
+        const total = moods.length;
+        const topMoodKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-top-mood').textContent = SM.MOODS[topMoodKey].label;
+        document.getElementById('stat-avg-intensity').textContent = (intensitySum / total).toFixed(1);
+        document.getElementById('stat-journals').textContent = journals.length;
+
+        // Donut chart via CSS conic-gradient
+        let cursor = 0;
+        const segments = [];
+        SM.MOOD_LIST.forEach(m => {
+          const pct = (counts[m.key] / total) * 100;
+          if (pct > 0) {
+            segments.push(`${m.hex} ${cursor}% ${cursor + pct}%`);
+            cursor += pct;
+          }
+        });
+        document.getElementById('mood-donut').style.background = `conic-gradient(${segments.join(', ')})`;
+        document.getElementById('donut-center-val').textContent = total;
+
+        document.getElementById('donut-legend').innerHTML = SM.MOOD_LIST.map(m => {
+          const pct = Math.round((counts[m.key] / total) * 100);
+          return `
+            <div class="flex items-center justify-between gap-3" style="font-size: 0.88rem;">
+              <div class="flex items-center gap-2">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: ${m.hex};"></span>
+                <span>${m.label}</span>
+              </div>
+              <span style="color: var(--text-muted); font-variant-numeric: tabular-nums;">${pct}%</span>
+            </div>
+          `;
+        }).join('');
+
+        // Horizontal bars
+        document.getElementById('mood-bars').innerHTML = SM.MOOD_LIST.map(m => {
+          const c = counts[m.key];
+          const pct = Math.round((c / total) * 100);
+          return `
+            <div class="bar-row">
+              <span style="font-weight: 500;">${m.label}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%; background: ${m.hex};"></div>
+              </div>
+              <span style="text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums;">${c}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Past 7 days bar chart
+        const weekWrap = document.getElementById('week-chart');
+        const cols = [];
+        for (let offset = -6; offset <= 0; offset++) {
+          const dStr = SM.todayStr(offset);
+          const dayMoods = moods.filter(m => m.date === dStr);
+          const label = SM.formatDate(dStr, { weekday: 'short' }).slice(0, 3);
+          if (dayMoods.length) {
+            const avgScore = dayMoods.reduce((sum, m) => sum + (SM.MOODS[m.mood]?.score || 3), 0) / dayMoods.length;
+            const heightPct = Math.round((avgScore / 5) * 100);
+            const color = SM.MOODS[dayMoods[0].mood]?.hex || '#6B9080';
+            cols.push(`
+              <div class="week-col" title="${label}: ${dayMoods.map(x => SM.MOODS[x.mood].label).join(', ')}">
+                <div class="week-bar-bg">
+                  <div class="week-bar-fill" style="height: ${heightPct}%; background: ${color};"></div>
+                </div>
+                <span class="week-day-label">${label}</span>
+              </div>
+            `);
+          } else {
+            cols.push(`
+              <div class="week-col" title="${label}: No log">
+                <div class="week-bar-bg">
+                  <div class="week-bar-fill" style="height: 0%;"></div>
+                </div>
+                <span class="week-day-label">${label}</span>
+              </div>
+            `);
+          }
+        }
+        weekWrap.innerHTML = cols.join('');
+
+        // Tag cloud
+        const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+        const tagWrap = document.getElementById('tag-cloud');
+        if (!sortedTags.length) {
+          tagWrap.innerHTML = `<span style="font-size: 0.88rem; color: var(--text-muted);">Add quick tags when logging moods to see recurring themes here.</span>`;
+        } else {
+          tagWrap.innerHTML = sortedTags.map(([tag, c], idx) => {
+            const tones = ['badge-peach', 'badge-sage', 'badge-sky', 'badge-lavender'];
+            return `
+            <span class="badge ${tones[idx % tones.length]}" style="padding: 7px 12px; font-size: 0.85rem;">
+              ${SM.escapeHTML(tag)} <strong style="opacity: 0.72; margin-left: 3px;">${c}</strong>
+            </span>
+          `;
+          }).join('');
+        }
+      }
+
+      document.getElementById('analytics-demo-btn').addEventListener('click', () => {
+        SM.seedSampleData();
+        SM.showToast('Sample trends loaded');
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

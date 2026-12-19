@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font-size="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF9F6" />
+  <title>SereneMind — Mental Wellness &amp; Daily Mood Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient desktop backdrop -->
+  <div class="desktop-backdrop" aria-hidden="true">
+    <div class="backdrop-blob blob-sage"></div>
+    <div class="backdrop-blob blob-lavender"></div>
+    <div class="backdrop-blob blob-peach"></div>
+    <div class="desktop-brand-note">
+      <div class="desktop-brand-row">
+        <svg class="mini-logo" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <defs>
+            <linearGradient id="smLogoGradMini" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6B9080" />
+              <stop offset="100%" stop-color="#9EC1CF" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#smLogoGradMini)" />
+          <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+          <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+          <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+          <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+          <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+          <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+        </svg>
+        <span>SereneMind</span>
+      </div>
+      <p>Interactive Mobile Prototype</p>
+    </div>
+  </div>
+
+  <!-- Centered 390x844 Mobile Phone Frame -->
+  <div class="phone-stage">
+    <div class="phone-frame" id="phoneFrame" role="application" aria-label="SereneMind mobile wellness app">
+      <!-- Simulated Mobile Status Bar -->
+      <header class="status-bar" aria-hidden="true">
+        <span class="status-time" id="statusClock">9:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+            <rect x="0" y="7" width="2.5" height="5" rx="0.8" />
+            <rect x="4" y="5" width="2.5" height="7" rx="0.8" />
+            <rect x="8" y="3" width="2.5" height="9" rx="0.8" />
+            <rect x="12" y="1" width="2.5" height="11" rx="0.8" opacity="0.45" />
+          </svg>
+          <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M1.5 4.2a9 9 0 0 1 12 0" />
+            <path d="M4 7a5.5 5.5 0 0 1 7 0" />
+            <circle cx="7.5" cy="9.8" r="1.1" fill="currentColor" stroke="none" />
+          </svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none">
+            <rect x="0.8" y="1" width="18" height="10" rx="2.5" stroke="currentColor" stroke-width="1.2" opacity="0.6" />
+            <rect x="2.5" y="2.7" width="13" height="6.6" rx="1.2" fill="currentColor" />
+            <rect x="19.6" y="4" width="1.8" height="4" rx="0.8" fill="currentColor" opacity="0.6" />
+          </svg>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="screen-viewport" id="screenViewport">
+
+        <!-- =====================================================
+             SCREEN 1: WELCOME / ONBOARDING SPLASH
+        ====================================================== -->
+        <section class="screen" id="screen-welcome" data-screen="welcome" aria-label="Welcome to SereneMind">
+          <div class="welcome-bg-shapes" aria-hidden="true">
+            <span class="float-shape shape-1"></span>
+            <span class="float-shape shape-2"></span>
+            <span class="float-shape shape-3"></span>
+            <span class="float-shape shape-4"></span>
+          </div>
+
+          <div class="welcome-content welcome-splash">
+            <div class="brand-hero">
+              <div class="splash-rings" aria-hidden="true">
+                <span class="splash-ring ring-a"></span>
+                <span class="splash-ring ring-b"></span>
+                <span class="splash-ring ring-c"></span>
+                <div class="splash-logo-core">
+                  <svg class="brand-logo" viewBox="0 0 80 80" width="88" height="88" role="img" aria-label="SereneMind logo featuring three lotus petals and a translucent crescent moon">
+                    <defs>
+                      <linearGradient id="sereneLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#6B9080" />
+                        <stop offset="100%" stop-color="#9EC1CF" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="40" cy="40" r="37" fill="url(#sereneLogoGrad)" />
+                    <circle cx="40" cy="40" r="32.5" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.52" />
+                    <path d="M44 16a15 15 0 1 0 6.2 26.8A12 12 0 1 1 44 16z" fill="#FFFFFF" opacity="0.26" />
+                    <ellipse cx="25.5" cy="43.5" rx="5.5" ry="12.8" transform="rotate(-38 25.5 43.5)" fill="#FFFFFF" opacity="0.72" />
+                    <ellipse cx="54.5" cy="43.5" rx="5.5" ry="12.8" transform="rotate(38 54.5 43.5)" fill="#FFFFFF" opacity="0.72" />
+                    <path d="M40 20.5c-5.2 7.8-7.2 15.2-7.2 21.8a7.2 7.2 0 0 0 14.4 0c0-6.6-2-14-7.2-21.8z" fill="#FFFFFF" opacity="0.96" />
+                    <path d="M20.5 55.5c6.5 3.5 13 5 19.5 5s13-1.5 19.5-5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.92" />
+                  </svg>
+                </div>
+              </div>
+
+              <h1 class="splash-title">SereneMind</h1>
+            </div>
+
+            <div class="splash-form">
+              <button type="button" class="btn btn-primary btn-full splash-cta" id="openSignUpBtn">
+                Sign Up
+              </button>
+              <button type="button" class="btn btn-outline-teal btn-full splash-cta-secondary" id="openLoginBtn">
+                Log In
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 1B: SIGN UP SCREEN (Create Account — 3 Fields)
+        ====================================================== -->
+        <section class="screen" id="screen-signup" data-screen="signup" aria-label="Create a SereneMind account" hidden>
+          <div class="login-content">
+            <button type="button" class="header-logo-badge login-logo-btn" data-nav="welcome" aria-label="Back to Splash" title="Back to Welcome">
+              <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+              </svg>
+            </button>
+
+            <h1 class="login-title">Create account</h1>
+
+            <form class="card login-card" id="signupForm" novalidate autocomplete="off">
+              <div class="login-field">
+                <label for="signupNameInput" class="field-label">Full Name</label>
+                <input
+                  type="text"
+                  id="signupNameInput"
+                  class="login-input"
+                  placeholder="e.g., Sana"
+                  maxlength="40"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="login-field">
+                <label for="signupEmailInput" class="field-label">Email Address</label>
+                <input
+                  type="email"
+                  id="signupEmailInput"
+                  class="login-input"
+                  placeholder="you@example.com"
+                  autocomplete="off"
+                  required
+                />
+                <p class="login-error" id="signupNameEmailError" role="alert" hidden></p>
+              </div>
+
+              <div class="login-field">
+                <label for="signupPasswordInput" class="field-label">Password</label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="signupPasswordInput"
+                    class="login-input password-input"
+                    placeholder="At least 6 characters"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-eye-btn"
+                    id="toggleSignupPasswordBtn"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A10.4 10.4 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M1 1l22 22" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="login-error" id="signupPasswordError" role="alert" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full splash-cta" id="signupSubmitBtn">
+                Sign Up
+              </button>
+
+              <p class="auth-switch-text">
+                Already have an account?
+                <button type="button" class="auth-switch-link" id="goToLoginFromSignupBtn">Log In</button>
+              </p>
+            </form>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 1C: LOG IN SCREEN (Existing Account — 2 Fields)
+        ====================================================== -->
+        <section class="screen" id="screen-login" data-screen="login" aria-label="Log in to SereneMind" hidden>
+          <div class="login-content">
+            <button type="button" class="header-logo-badge login-logo-btn" data-nav="welcome" aria-label="Back to Splash" title="Back to Welcome">
+              <svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+              </svg>
+            </button>
+
+            <h1 class="login-title">Welcome back</h1>
+
+            <form class="card login-card" id="loginForm" novalidate autocomplete="off">
+              <div class="login-field">
+                <label for="loginEmailInput" class="field-label">Email Address</label>
+                <input
+                  type="email"
+                  id="loginEmailInput"
+                  class="login-input"
+                  placeholder="you@example.com"
+                  autocomplete="off"
+                  required
+                />
+                <p class="login-error" id="loginEmailError" role="alert" hidden></p>
+              </div>
+
+              <div class="login-field">
+                <label for="loginPasswordInput" class="field-label">Password</label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="loginPasswordInput"
+                    class="login-input password-input"
+                    placeholder="Enter your password"
+                    autocomplete="off"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-eye-btn"
+                    id="togglePasswordBtn"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A10.4 10.4 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M1 1l22 22" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="login-error" id="loginPasswordError" role="alert" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full splash-cta" id="loginSubmitBtn">
+                Log In
+              </button>
+
+              <p class="auth-switch-text">
+                Don't have an account?
+                <button type="button" class="auth-switch-link" id="goToSignupFromLoginBtn">Sign Up</button>
+              </p>
+            </form>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 2: HOME DASHBOARD (Airy Morning Dew)
+        ====================================================== -->
+        <section class="screen" id="screen-home" data-screen="home" aria-label="Home Dashboard" hidden>
+          <!-- Compact Greeting Header + Soft 1-Line Quote Pill -->
+          <header class="home-header-compact">
+            <div class="home-header-top">
+              <div class="brand-title-row">
+                <button type="button" class="header-logo-btn" data-nav="home" aria-label="SereneMind Home">
+                  <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="hdrLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#6B9080" />
+                        <stop offset="100%" stop-color="#9EC1CF" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                    <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                    <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                    <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                    <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                    <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                    <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                  </svg>
+                </button>
+                <div>
+                  <p class="home-date-label" id="homeDateLabel">Saturday, December 19</p>
+                  <h1 class="home-greeting-compact" id="homeGreeting">Good afternoon</h1>
+                </div>
+              </div>
+              <button type="button" class="hero-avatar-btn" id="homeSettingsBtn" aria-label="Open Settings">
+                <span id="avatarInitial">S</span>
+              </button>
+            </div>
+            <div class="quote-pill-bar">
+              <p class="quote-pill-text" id="affirmationText">
+                Rest helps you stay whole.
+              </p>
+              <button type="button" class="quote-refresh-btn" id="newQuoteBtn" aria-label="New affirmation quote" title="New quote">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Clean 2-Column Row: Today's Mood & Self-Care Ring -->
+          <div class="bento-grid home-bento-grid">
+            <button type="button" class="bento-card mood-summary-card mood-tint-calm" id="homeMoodCard">
+              <div class="bento-card-head">
+                <span class="bento-label">Today's Mood</span>
+                <span class="bento-pill-cta" id="homeMoodCta">Log &rarr;</span>
+              </div>
+              <div class="mood-summary-body" id="homeMoodSummary">
+                <!-- Populated dynamically -->
+              </div>
+            </button>
+
+            <button type="button" class="bento-card progress-ring-card" id="homeSelfCareCard">
+              <div class="bento-card-head centered">
+                <span class="bento-label">Self-Care</span>
+              </div>
+              <div class="ring-wrapper ring-wrapper-md">
+                <svg class="progress-ring progress-ring-md" viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="selfCareRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#7B94B8" />
+                      <stop offset="100%" stop-color="#4F7F75" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="38" cy="38" r="30" />
+                  <circle class="ring-fill" id="homeRingFill" cx="38" cy="38" r="30" />
+                </svg>
+                <span class="ring-value" id="homeRingValue">0%</span>
+              </div>
+              <span class="selfcare-status-pill" id="homeSelfCareCount">0 / 5 done</span>
+            </button>
+          </div>
+
+          <!-- Sleek Weekly Mood Pulse Strip -->
+          <section class="pulse-card" aria-label="Weekly mood pulse">
+            <div class="pulse-header">
+              <h2 class="pulse-title">Weekly Pulse</h2>
+              <button type="button" class="pulse-link" data-nav="analytics">Trends &rarr;</button>
+            </div>
+            <div class="pulse-strip" id="weeklyMoodPulse">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- Compact Quick-Action Tiles -->
+          <div class="quick-tiles-grid" role="group" aria-label="Quick actions">
+            <button type="button" class="quick-tile tile-peach" data-nav="journal">
+              <span class="tile-icon-wrap" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </span>
+              <span class="tile-label">Journal</span>
+            </button>
+
+            <button type="button" class="quick-tile tile-sky" data-nav="breathe">
+              <span class="tile-icon-wrap" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3a9 9 0 1 0 9 9" />
+                  <path d="M12 7a5 5 0 1 0 5 5" />
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="tile-label">Breathe</span>
+            </button>
+
+            <button type="button" class="quick-tile tile-lavender" data-nav="analytics">
+              <span class="tile-icon-wrap" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 20V10" />
+                  <path d="M12 20V4" />
+                  <path d="M6 20v-6" />
+                </svg>
+              </span>
+              <span class="tile-label">Insights</span>
+            </button>
+          </div>
+
+          <!-- Airy Gratitude Jar Banner -->
+          <section class="gratitude-banner" aria-labelledby="gratitudeTitle">
+            <svg class="deco-botanical" viewBox="0 0 90 64" width="90" height="64" aria-hidden="true">
+              <path d="M6 58C24 44 48 26 84 10" fill="none" stroke="#4F7F75" stroke-width="1.2" opacity="0.16" stroke-linecap="round"/>
+              <path d="M36 37c-2-9 5-16 14-14-1 9-7 14-14 14z" fill="#4F7F75" opacity="0.09"/>
+              <path d="M56 24c1-8 7-13 15-11-1 7-7 12-15 11z" fill="#E7A98B" opacity="0.16"/>
+            </svg>
+            <div class="gratitude-banner-top">
+              <div>
+                <h2 class="gratitude-banner-title" id="gratitudeTitle">Gratitude Jar</h2>
+                <p class="gratitude-banner-sub" id="gratitudeCountLabel">3 notes tucked inside</p>
+              </div>
+              <div class="jar-badge-glow" aria-hidden="true">
+                <svg width="32" height="36" viewBox="0 0 36 40" fill="none">
+                  <rect x="11" y="2" width="14" height="4.5" rx="2" fill="#E7A98B" />
+                  <path d="M9 9.5C9 7.8 10.3 6.5 12 6.5h12c1.7 0 3 1.3 3 3v2.5c2.2 1.8 4 4.8 4 9v10c0 4-3.2 7-7.2 7H12.2C8.2 38 5 35 5 31V21c0-4.2 1.8-7.2 4-9V9.5z" fill="#FFFFFF" fill-opacity="0.72" stroke="#C88D75" stroke-width="1.6" />
+                  <rect x="10" y="23" width="8" height="5" rx="1.5" transform="rotate(-12 10 23)" fill="#E7A98B" opacity="0.95" />
+                  <rect x="18" y="27" width="8" height="5" rx="1.5" transform="rotate(9 18 27)" fill="#9B8CB5" opacity="0.88" />
+                  <rect x="13" y="18" width="7" height="4.5" rx="1.5" transform="rotate(14 13 18)" fill="#4F7F75" opacity="0.78" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="jar-note-display" id="jarNoteDisplay" aria-live="polite">
+              <p class="jar-note-placeholder">Tap “Pick Note” for a gentle reminder.</p>
+            </div>
+
+            <div class="jar-actions jar-banner-actions">
+              <button type="button" class="btn jar-pick-btn btn-flex" id="pickGratitudeBtn">Pick Note</button>
+              <button type="button" class="btn jar-add-btn" id="toggleAddGratitudeBtn" aria-expanded="false" aria-controls="gratitudeForm">
+                + Add Joy
+              </button>
+            </div>
+
+            <form class="gratitude-form" id="gratitudeForm" hidden>
+              <label for="gratitudeInput" class="sr-only">Write a gratitude note</label>
+              <input
+                type="text"
+                id="gratitudeInput"
+                class="text-input"
+                placeholder="A small comfort today..."
+                maxlength="140"
+                required
+              />
+              <div class="form-inline-actions">
+                <button type="button" class="btn btn-ghost" id="cancelGratitudeBtn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Drop in Jar</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 3: MOOD LOGGER (Custom SVG Mood Badges)
+        ====================================================== -->
+        <section class="screen" id="screen-mood" data-screen="mood" aria-label="Mood Logger" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">CHECK-IN</p>
+                <h1 class="screen-title">Mood Check-In</h1>
+              </div>
+            </div>
+          </div>
+
+          <form class="stack-gap" id="moodLoggerForm" novalidate>
+            <!-- Website-Matched Mood Picker Cards -->
+            <div class="card">
+              <span class="field-label">Select a feeling</span>
+              <div class="mood-picker-grid" role="radiogroup" aria-label="Select mood">
+                <button type="button" class="mood-option" data-mood="Radiant" role="radio" aria-checked="false">
+                  <span class="mood-icon-bg mood-radiant" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M9 10h.01M15 10h.01" stroke-width="2.2" />
+                      <path d="M8.5 14s1.5 2.2 3.5 2.2 3.5-2.2 3.5-2.2" />
+                    </svg>
+                  </span>
+                  <span class="mood-name">Radiant</span>
+                </button>
+
+                <button type="button" class="mood-option is-selected" data-mood="Calm" role="radio" aria-checked="true">
+                  <span class="mood-icon-bg mood-calm" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M8.2 10.2c.6-.7 1.6-.7 2.2 0M13.6 10.2c.6-.7 1.6-.7 2.2 0" />
+                      <path d="M9.2 14.5c.9.9 4.7.9 5.6 0" />
+                    </svg>
+                  </span>
+                  <span class="mood-name">Calm</span>
+                </button>
+
+                <button type="button" class="mood-option" data-mood="Okay" role="radio" aria-checked="false">
+                  <span class="mood-icon-bg mood-okay" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M9 10h.01M15 10h.01" stroke-width="2.2" />
+                      <path d="M9 14.8h6" />
+                    </svg>
+                  </span>
+                  <span class="mood-name">Okay</span>
+                </button>
+
+                <button type="button" class="mood-option" data-mood="Stressed" role="radio" aria-checked="false">
+                  <span class="mood-icon-bg mood-stressed" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M8.5 9.8l2 1M15.5 9.8l-2 1" />
+                      <path d="M8.5 15.2c1-1 2 1 3 0s2 1 3 0 1.4.4 1.5.2" />
+                    </svg>
+                  </span>
+                  <span class="mood-name">Stressed</span>
+                </button>
+
+                <button type="button" class="mood-option" data-mood="Low" role="radio" aria-checked="false">
+                  <span class="mood-icon-bg mood-low" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M9 10h.01M15 10h.01" stroke-width="2.2" />
+                      <path d="M9 16c1.2-1.4 4.8-1.4 6 0" />
+                    </svg>
+                  </span>
+                  <span class="mood-name">Low</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 1-10 Intensity Slider -->
+            <div class="card">
+              <div class="card-top-row">
+                <label for="moodIntensitySlider" class="field-label mb-0">Intensity</label>
+                <span class="intensity-badge" id="moodIntensityValue">6 / 10</span>
+              </div>
+              <input type="range" id="moodIntensitySlider" class="soft-slider" min="1" max="10" value="6" />
+              <div class="slider-scale" aria-hidden="true">
+                <span>Gentle</span>
+                <span>Moderate</span>
+                <span>Strong</span>
+              </div>
+            </div>
+
+            <!-- Quick Emotion Tags -->
+            <div class="card">
+              <span class="field-label">What's shaping this feeling?</span>
+              <div class="tag-cloud" id="emotionTagCloud">
+                <button type="button" class="tag-chip" data-tag="Grateful">Grateful</button>
+                <button type="button" class="tag-chip" data-tag="Rested">Rested</button>
+                <button type="button" class="tag-chip" data-tag="Hopeful">Hopeful</button>
+                <button type="button" class="tag-chip" data-tag="Focused">Focused</button>
+                <button type="button" class="tag-chip" data-tag="Tired">Tired</button>
+                <button type="button" class="tag-chip" data-tag="Overwhelmed">Overwhelmed</button>
+                <button type="button" class="tag-chip" data-tag="Anxious">Anxious</button>
+                <button type="button" class="tag-chip" data-tag="Connected">Connected</button>
+                <button type="button" class="tag-chip" data-tag="Quiet">Quiet</button>
+                <button type="button" class="tag-chip" data-tag="Proud">Proud</button>
+              </div>
+            </div>
+
+            <!-- Optional Note -->
+            <div class="card">
+              <label for="moodNoteInput" class="field-label">Optional note</label>
+              <textarea
+                id="moodNoteInput"
+                class="text-area"
+                rows="3"
+                placeholder="A sentence or two about your moment..."
+                maxlength="300"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Save Mood Check-In</button>
+          </form>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 4: WRITE JOURNAL
+        ====================================================== -->
+        <section class="screen" id="screen-journal" data-screen="journal" aria-label="Write Journal" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">REFLECTION</p>
+                <h1 class="screen-title" id="journalScreenTitle">Write Journal</h1>
+              </div>
+            </div>
+            <span class="word-count-pill" id="journalWordCount">0 words</span>
+          </div>
+
+          <form class="journal-editor-form" id="journalForm" novalidate>
+            <input type="hidden" id="journalEditId" value="" />
+
+            <div class="card journal-mood-strip">
+              <span class="strip-label">Mood tag</span>
+              <div class="inline-mood-chips" id="journalMoodChips" role="radiogroup" aria-label="Journal mood tag">
+                <button type="button" class="mini-mood-chip" data-mood="Radiant">Radiant</button>
+                <button type="button" class="mini-mood-chip is-selected" data-mood="Calm">Calm</button>
+                <button type="button" class="mini-mood-chip" data-mood="Okay">Okay</button>
+                <button type="button" class="mini-mood-chip" data-mood="Stressed">Stressed</button>
+                <button type="button" class="mini-mood-chip" data-mood="Low">Low</button>
+              </div>
+            </div>
+
+            <div class="card journal-paper">
+              <label for="journalTitleInput" class="sr-only">Journal title</label>
+              <input
+                type="text"
+                id="journalTitleInput"
+                class="journal-title-input"
+                placeholder="Give this moment a title..."
+                maxlength="80"
+              />
+              <div class="paper-divider" aria-hidden="true"></div>
+              <label for="journalBodyInput" class="sr-only">Journal entry body</label>
+              <textarea
+                id="journalBodyInput"
+                class="journal-body-input"
+                rows="10"
+                placeholder="Let your thoughts rest here without judgment. What is on your mind today?"
+                required
+              ></textarea>
+            </div>
+
+            <div class="journal-actions">
+              <button type="button" class="btn btn-ghost" id="journalPromptBtn">Need a prompt?</button>
+              <button type="submit" class="btn btn-primary" id="saveJournalBtn">Save Entry</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 5: HISTORY & CALENDAR
+        ====================================================== -->
+        <section class="screen" id="screen-history" data-screen="history" aria-label="History and Calendar" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">ARCHIVE</p>
+                <h1 class="screen-title">History</h1>
+              </div>
+            </div>
+            <button type="button" class="btn-text" id="clearDayFilterBtn" hidden>All dates</button>
+          </div>
+
+          <!-- Mini Calendar Card -->
+          <div class="card calendar-card">
+            <div class="calendar-nav">
+              <button type="button" class="icon-btn-sm" id="calPrevBtn" aria-label="Previous month">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <h2 class="calendar-month-label" id="calMonthLabel">December 2026</h2>
+              <button type="button" class="icon-btn-sm" id="calNextBtn" aria-label="Next month">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Monthly mood calendar"></div>
+          </div>
+
+          <!-- Segmented Tabs: Journal / Moods -->
+          <div class="segmented-control" role="tablist" aria-label="History entry type">
+            <button type="button" class="seg-tab is-active" id="tabJournal" data-history-tab="journal" role="tab" aria-selected="true">Journal</button>
+            <button type="button" class="seg-tab" id="tabMoods" data-history-tab="moods" role="tab" aria-selected="false">Moods</button>
+          </div>
+
+          <!-- Mood Filter Chips -->
+          <div class="filter-scroll" id="historyFilterChips" role="group" aria-label="Filter by mood">
+            <button type="button" class="filter-chip is-active" data-filter="All">All</button>
+            <button type="button" class="filter-chip" data-filter="Radiant">Radiant</button>
+            <button type="button" class="filter-chip" data-filter="Calm">Calm</button>
+            <button type="button" class="filter-chip" data-filter="Okay">Okay</button>
+            <button type="button" class="filter-chip" data-filter="Stressed">Stressed</button>
+            <button type="button" class="filter-chip" data-filter="Low">Low</button>
+          </div>
+
+          <!-- Entries List -->
+          <div class="entries-list" id="historyEntriesList" aria-live="polite"></div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 6: MOOD ANALYTICS
+        ====================================================== -->
+        <section class="screen" id="screen-analytics" data-screen="analytics" aria-label="Mood Analytics" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">PATTERNS</p>
+                <h1 class="screen-title">Mood Analytics</h1>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Smart Insight Card -->
+          <article class="card insight-card" id="smartInsightCard">
+            <div class="insight-badge-row">
+              <span class="chip chip-sage">Smart Insight</span>
+              <span class="insight-meta" id="analyticsTotalCount">0 check-ins</span>
+            </div>
+            <p class="insight-headline" id="insightHeadline">Log your first mood to uncover gentle patterns.</p>
+            <div class="insight-stats-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Most Frequent</span>
+                <strong class="mini-stat-value" id="statMostFrequent">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Avg Intensity</span>
+                <strong class="mini-stat-value" id="statAvgIntensity">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Journal Notes</span>
+                <strong class="mini-stat-value" id="statJournalCount">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- Mood Distribution Bar Chart -->
+          <section class="card">
+            <h2 class="card-title">Mood Distribution</h2>
+            <p class="card-subtitle">Share of all recorded check-ins</p>
+            <div class="dist-chart" id="moodDistributionChart"></div>
+          </section>
+
+          <!-- Recent Intensity Visual Bars -->
+          <section class="card">
+            <h2 class="card-title">Recent Intensity</h2>
+            <p class="card-subtitle">Last 7 logged check-ins (1–10)</p>
+            <div class="bar-chart" id="recentIntensityChart"></div>
+          </section>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 7: GUIDED BREATHING
+        ====================================================== -->
+        <section class="screen" id="screen-breathe" data-screen="breathe" aria-label="Guided Breathing" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">STILLNESS</p>
+                <h1 class="screen-title">Breathe</h1>
+              </div>
+            </div>
+            <span class="timer-pill" id="breathSessionTimer" aria-label="Session timer">00:00</span>
+          </div>
+
+          <!-- Rhythm Chips -->
+          <div class="rhythm-chips" role="radiogroup" aria-label="Breathing rhythm">
+            <button type="button" class="rhythm-chip is-active" data-rhythm="box" role="radio" aria-checked="true">Box 4-4-4-4</button>
+            <button type="button" class="rhythm-chip" data-rhythm="relax" role="radio" aria-checked="false">Relax 4-7-8</button>
+            <button type="button" class="rhythm-chip" data-rhythm="steady" role="radio" aria-checked="false">Steady 5-5</button>
+          </div>
+
+          <!-- Glowing Animated Breathing Circle -->
+          <div class="breath-stage">
+            <div class="breath-glow-outer" id="breathGlowOuter" aria-hidden="true"></div>
+            <div class="breath-circle" id="breathCircle">
+              <span class="breath-phase" id="breathPhaseLabel">Ready</span>
+              <span class="breath-count" id="breathCountdown">—</span>
+            </div>
+          </div>
+
+          <p class="breath-caption" id="breathCaption">Find a comfortable posture and relax your shoulders.</p>
+
+          <!-- Controls -->
+          <div class="breath-controls">
+            <button type="button" class="btn btn-primary btn-lg" id="breathStartPauseBtn">Start</button>
+            <button type="button" class="btn btn-soft btn-lg" id="breathResetBtn">Reset</button>
+          </div>
+
+          <!-- Ambient Rain Toggle (Web Audio API) -->
+          <div class="ambient-card card">
+            <div class="ambient-info">
+              <span class="ambient-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9" /><path d="M8 15v5M12 13v7M16 15v5" />
+                </svg>
+              </span>
+              <div>
+                <strong>Ambient Rain</strong>
+                <p>Soft filtered brown noise</p>
+              </div>
+            </div>
+            <button type="button" class="rain-pill" id="ambientRainToggle" aria-pressed="false">
+              Ambient Rain: Off
+            </button>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 8: SELF-CARE CHECKLIST (& GENTLE REMINDERS)
+        ====================================================== -->
+        <section class="screen" id="screen-selfcare" data-screen="selfcare" aria-label="Self-Care Checklist" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">HABITS</p>
+                <h1 class="screen-title">Self-Care</h1>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Completion Bar Card -->
+          <div class="card completion-card">
+            <div class="card-top-row">
+              <span class="field-label mb-0">Today's progress</span>
+              <strong class="completion-text" id="selfCarePercentLabel">0%</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="selfCareProgressBar">
+              <div class="progress-fill" id="selfCareProgressFill"></div>
+            </div>
+            <p class="card-subtitle" id="selfCareSummaryText">Even one small kindness counts today.</p>
+          </div>
+
+          <!-- Habits List -->
+          <div class="card habits-card">
+            <ul class="habits-list" id="habitsList"></ul>
+
+            <form class="add-habit-form" id="addHabitForm">
+              <label for="newHabitInput" class="sr-only">Add a custom self-care habit</label>
+              <input
+                type="text"
+                id="newHabitInput"
+                class="text-input"
+                placeholder="Add a gentle custom habit..."
+                maxlength="60"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+          </div>
+
+          <!-- Gentle Reminders Section -->
+          <div class="card reminders-card">
+            <h2 class="card-title">Gentle Reminders</h2>
+            <p class="card-subtitle">Saved locally for your daily rhythm</p>
+            <div class="setting-row">
+              <div>
+                <strong>Morning Check-In</strong>
+                <span class="row-sub">9:00 AM · Soft mood prompt</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="reminderMorning" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Midday Breath</strong>
+                <span class="row-sub">2:30 PM · 2-minute pause</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="reminderMidday" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Evening Gratitude</strong>
+                <span class="row-sub">8:45 PM · Add a note to your jar</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="reminderEvening" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 9: SUPPORT & HELPLINES
+        ====================================================== -->
+        <section class="screen" id="screen-support" data-screen="support" aria-label="Support and Helplines" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">CARE</p>
+                <h1 class="screen-title">Support</h1>
+              </div>
+            </div>
+          </div>
+
+          <div class="card comfort-banner">
+            <p>You are never alone. Reaching out is a quiet act of strength.</p>
+          </div>
+
+          <div class="helpline-list">
+            <article class="card helpline-card">
+              <div class="helpline-top">
+                <span class="chip chip-peach">24/7 Free &amp; Confidential</span>
+                <button type="button" class="btn-text copy-num-btn" data-copy="988">Copy</button>
+              </div>
+              <h2>988 Suicide &amp; Crisis Lifeline</h2>
+              <p>Call or text anytime in the US &amp; Canada for compassionate support.</p>
+              <a href="tel:988" class="btn btn-soft btn-full">Call or Text 988</a>
+            </article>
+
+            <article class="card helpline-card">
+              <div class="helpline-top">
+                <span class="chip chip-lavender">Text Support</span>
+                <button type="button" class="btn-text copy-num-btn" data-copy="741741">Copy</button>
+              </div>
+              <h2>Crisis Text Line</h2>
+              <p>Text <strong>HOME</strong> to 741741 to connect with a trained crisis counselor.</p>
+              <a href="sms:741741" class="btn btn-soft btn-full">Text HOME to 741741</a>
+            </article>
+
+            <article class="card helpline-card">
+              <div class="helpline-top">
+                <span class="chip chip-sky">International</span>
+              </div>
+              <h2>Find A Helpline</h2>
+              <p>Free, confidential crisis support across 130+ countries worldwide.</p>
+              <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-full">Visit findahelpline.com</a>
+            </article>
+          </div>
+
+          <!-- Interactive Grounding Tips -->
+          <div class="card grounding-card">
+            <h2 class="card-title">5-4-3-2-1 Grounding</h2>
+            <p class="card-subtitle">Tap each step as you notice it around you</p>
+            <ul class="grounding-list" id="groundingList">
+              <li><button type="button" class="grounding-item" data-step="5"><span class="g-num">5</span><span>Things you can <strong>see</strong></span></button></li>
+              <li><button type="button" class="grounding-item" data-step="4"><span class="g-num">4</span><span>Things you can <strong>touch</strong></span></button></li>
+              <li><button type="button" class="grounding-item" data-step="3"><span class="g-num">3</span><span>Things you can <strong>hear</strong></span></button></li>
+              <li><button type="button" class="grounding-item" data-step="2"><span class="g-num">2</span><span>Things you can <strong>smell</strong></span></button></li>
+              <li><button type="button" class="grounding-item" data-step="1"><span class="g-num">1</span><span>Thing you can <strong>taste</strong> or appreciate</span></button></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SCREEN 10: SETTINGS & THEME
+        ====================================================== -->
+        <section class="screen" id="screen-settings" data-screen="settings" aria-label="Settings and Theme" hidden>
+          <div class="screen-header compact screen-header-frost">
+            <div class="header-with-logo">
+              <button type="button" class="header-logo-badge" data-nav="home" aria-label="SereneMind Home" title="Back to Home">
+                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                  <circle cx="32" cy="32" r="30" fill="url(#hdrLogoGrad)" />
+                  <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.52" />
+                  <path d="M35 13a12 12 0 1 0 5 21.5A9.6 9.6 0 1 1 35 13z" fill="#FFFFFF" opacity="0.26" />
+                  <ellipse cx="20.5" cy="35" rx="4.4" ry="10.2" transform="rotate(-38 20.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <ellipse cx="43.5" cy="35" rx="4.4" ry="10.2" transform="rotate(38 43.5 35)" fill="#FFFFFF" opacity="0.72" />
+                  <path d="M32 16.5c-4.2 6.2-5.8 12.2-5.8 17.5a5.8 5.8 0 0 0 11.6 0c0-5.3-1.6-11.3-5.8-17.5z" fill="#FFFFFF" opacity="0.96" />
+                  <path d="M16.5 44.5c5.2 2.8 10.4 4 15.5 4s10.3-1.2 15.5-4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+                </svg>
+              </button>
+              <div>
+                <p class="eyebrow">PREFERENCES</p>
+                <h1 class="screen-title">Settings</h1>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="card">
+            <h2 class="card-title">Appearance</h2>
+            <div class="setting-row">
+              <div>
+                <strong>Calm Dark Mode</strong>
+                <span class="row-sub">Soft evening slate tones</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="darkModeToggle" aria-label="Toggle Calm Dark Mode" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-block">
+              <span class="field-label">Font Size</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Font size selector">
+                <button type="button" class="seg-tab font-size-btn" data-size="small" role="radio" aria-checked="false">Small</button>
+                <button type="button" class="seg-tab font-size-btn is-active" data-size="medium" role="radio" aria-checked="true">Medium</button>
+                <button type="button" class="seg-tab font-size-btn" data-size="large" role="radio" aria-checked="false">Large</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile -->
+          <form class="card" id="updateNameForm">
+            <h2 class="card-title">Profile</h2>
+            <p class="profile-email-display" id="settingsProfileEmail">Not signed in</p>
+            <label for="settingsNameInput" class="field-label">Your Name</label>
+            <div class="inline-field">
+              <input type="text" id="settingsNameInput" class="text-input" maxlength="24" placeholder="Your name" />
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+            <div class="profile-logout-wrap">
+              <button type="button" class="btn btn-danger-soft btn-full" id="logoutBtn">Log Out</button>
+              <p class="demo-storage-caption">Demo prototype: accounts stored locally in browser.</p>
+            </div>
+          </form>
+
+          <!-- Data Management -->
+          <div class="card">
+            <h2 class="card-title">Your Data</h2>
+            <p class="card-subtitle">All moods, journals, habits, and gratitude notes are stored locally on this device.</p>
+            <div class="data-actions">
+              <button type="button" class="btn btn-soft btn-full" id="switchAccountBtn">Switch Account / Welcome</button>
+              <button type="button" class="btn btn-soft btn-full" id="loadSampleDataBtn">Load Sample Data</button>
+              <button type="button" class="btn btn-danger-soft btn-full" id="clearAllDataBtn">Clear All Data</button>
+            </div>
+          </div>
+
+          <p class="app-version">SereneMind v1.0 · Crafted for calm daily reflection</p>
+        </section>
+
+      </main>
+
+      <!-- More Navigation Sheet (Drawer inside Phone Frame) -->
+      <div class="sheet-backdrop" id="moreBackdrop" hidden></div>
+      <div class="more-sheet" id="moreSheet" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle" hidden>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <h2 class="sheet-title" id="moreSheetTitle">More</h2>
+          <button type="button" class="close-x-btn" id="closeMoreSheetBtn" aria-label="Close menu">&times;</button>
+        </div>
+        <nav class="more-menu" aria-label="Additional screens">
+          <button type="button" class="more-item" data-nav="history">
+            <span class="more-icon bg-sage-soft">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+            </span>
+            <span class="more-text"><strong>History &amp; Calendar</strong><small>Past journals, moods &amp; undo</small></span>
+          </button>
+
+          <button type="button" class="more-item" data-nav="analytics">
+            <span class="more-icon bg-sky-soft">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6" /></svg>
+            </span>
+            <span class="more-text"><strong>Analytics</strong><small>Mood trends &amp; insights</small></span>
+          </button>
+
+          <button type="button" class="more-item" data-nav="selfcare">
+            <span class="more-icon bg-peach-soft">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            </span>
+            <span class="more-text"><strong>Reminders &amp; Self-Care</strong><small>Daily gentle habits &amp; prompts</small></span>
+          </button>
+
+          <button type="button" class="more-item" data-nav="support">
+            <span class="more-icon bg-lavender-soft">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+            </span>
+            <span class="more-text"><strong>Helplines &amp; Support</strong><small>Crisis numbers &amp; grounding</small></span>
+          </button>
+
+          <button type="button" class="more-item" data-nav="settings">
+            <span class="more-icon bg-slate-soft">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+            </span>
+            <span class="more-text"><strong>Settings</strong><small>Theme, text size &amp; data</small></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Confirm Clear Data Modal -->
+      <div class="modal-backdrop" id="confirmModalBackdrop" hidden>
+        <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalDesc">
+          <div class="modal-header-row">
+            <h2 id="confirmModalTitle">Clear all local data?</h2>
+            <button type="button" class="close-x-btn" id="confirmCloseXBtn" aria-label="Close dialog">&times;</button>
+          </div>
+          <p id="confirmModalDesc">This will remove your moods, journal entries, custom habits, and gratitude notes from this device.</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmOkBtn">Clear Everything</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Toast (including 5s Undo) -->
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span id="toastMessage"></span>
+        <button type="button" class="toast-undo-btn" id="toastUndoBtn" hidden>Undo</button>
+      </div>
+
+      <!-- Bottom Tab Navigation Bar -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation" hidden>
+        <button type="button" class="nav-tab is-active" data-nav="home" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path d="M9 22V12h6v10" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="mood">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+            <path d="M9 9h.01M15 9h.01" />
+          </svg>
+          <span>Mood</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="journal">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span>Journal</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="breathe">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 9 9" />
+            <path d="M12 7a5 5 0 1 0 5 5" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Breathe</span>
+        </button>
+
+        <button type="button" class="nav-tab" id="moreNavBtn" aria-expanded="false" aria-controls="moreSheet">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span>More</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Logger — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container container-narrow">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Daily Check-In</span>
+          <h1 class="page-title">How are you feeling right now?</h1>
+          <p class="page-subtitle">There is no right answer — simply notice and record this moment.</p>
+        </div>
+        <a href="analytics.html" class="btn btn-soft btn-sm">View Trends &rarr;</a>
+      </section>
+
+      <form id="mood-form" class="card card-lg flex-col gap-4">
+        <!-- Step 1: Mood Picker -->
+        <div>
+          <div class="field-label mb-2">1. Choose a mood</div>
+          <div class="mood-grid" id="mood-picker" role="radiogroup" aria-label="Select your mood"></div>
+        </div>
+
+        <!-- Step 2: Intensity Slider -->
+        <div style="padding-top: 8px;">
+          <div class="flex items-center justify-between mb-2">
+            <label for="mood-intensity" class="field-label">2. Intensity</label>
+            <span class="badge badge-peach" id="intensity-label">6 / 10 — Moderate</span>
+          </div>
+          <input type="range" id="mood-intensity" class="range-slider" min="1" max="10" value="6" />
+          <div class="flex justify-between mt-1" style="font-size: 0.78rem; color: var(--text-muted);">
+            <span>Gentle</span>
+            <span>Moderate</span>
+            <span>Strong</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Quick Tags -->
+        <div style="padding-top: 8px;">
+          <div class="field-label mb-2">3. Add quick tags <span style="font-weight: 400; color: var(--text-muted);">(optional)</span></div>
+          <div class="flex flex-wrap gap-2" id="tag-list"></div>
+        </div>
+
+        <!-- Step 4: Brief Note -->
+        <div class="field" style="padding-top: 8px;">
+          <label for="mood-note" class="field-label">4. A short note <span style="font-weight: 400; color: var(--text-muted);">(optional)</span></label>
+          <textarea id="mood-note" class="textarea" style="min-height: 92px;" placeholder="What may have influenced how you feel?"></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-2" style="padding-top: 14px; border-top: 1px solid var(--border);">
+          <a href="dashboard.html" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary btn-lg">Save Mood Check-In</button>
+        </div>
+      </form>
+
+      <!-- Recent Saved Mood Logs -->
+      <section class="mt-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="card-title">Recent Mood Logs</h2>
+          <a href="history.html" style="font-size: 0.85rem; color: var(--sage-dark); font-weight: 600;">Full History &rarr;</a>
+        </div>
+        <div id="recent-moods" class="flex-col gap-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+      const TAGS = ['Calm', 'Tired', 'Stressed', 'Grateful', 'Peaceful', 'Anxious', 'Rested', 'Focused', 'Overwhelmed', 'Hopeful', 'Energized', 'Lonely'];
+
+      let selectedMood = 'calm';
+      const selectedTags = new Set();
+
+      // Render mood options
+      const picker = document.getElementById('mood-picker');
+      picker.innerHTML = SM.MOOD_LIST.map(m => `
+        <button type="button" class="mood-option ${m.key === selectedMood ? 'selected' : ''}" data-mood="${m.key}" role="radio" aria-checked="${m.key === selectedMood}">
+          <span class="mood-icon-wrap">${m.icon}</span>
+          <span class="mood-name">${m.label}</span>
+        </button>
+      `).join('');
+
+      picker.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mood-option');
+        if (!btn) return;
+        selectedMood = btn.dataset.mood;
+        picker.querySelectorAll('.mood-option').forEach(b => {
+          const active = b.dataset.mood === selectedMood;
+          b.classList.toggle('selected', active);
+          b.setAttribute('aria-checked', String(active));
+        });
+      });
+
+      // Intensity slider
+      const slider = document.getElementById('mood-intensity');
+      const intensityLabel = document.getElementById('intensity-label');
+      const updateSliderText = () => {
+        const v = Number(slider.value);
+        const word = v <= 3 ? 'Gentle' : v <= 7 ? 'Moderate' : 'Strong';
+        intensityLabel.textContent = `${v} / 10 — ${word}`;
+      };
+      slider.addEventListener('input', updateSliderText);
+      updateSliderText();
+
+      // Render quick tags with gentle pastel positive/calm tones
+      const POSITIVE_TAGS = new Set(['Grateful', 'Rested', 'Hopeful', 'Energized']);
+      const CALM_TAGS = new Set(['Calm', 'Peaceful', 'Focused']);
+      const tagList = document.getElementById('tag-list');
+      tagList.innerHTML = TAGS.map(t => {
+        const tone = POSITIVE_TAGS.has(t) ? 'chip-peach' : (CALM_TAGS.has(t) ? 'chip-sky' : '');
+        return `<button type="button" class="chip ${tone}" data-tag="${t}" aria-pressed="false">${t}</button>`;
+      }).join('');
+      tagList.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        const tag = chip.dataset.tag;
+        if (selectedTags.has(tag)) {
+          selectedTags.delete(tag);
+          chip.classList.remove('selected');
+          chip.setAttribute('aria-pressed', 'false');
+        } else {
+          selectedTags.add(tag);
+          chip.classList.add('selected');
+          chip.setAttribute('aria-pressed', 'true');
+        }
+      });
+
+      // Render recent moods
+      function renderRecent() {
+        const list = SM.getMoods().slice(0, 5);
+        const wrap = document.getElementById('recent-moods');
+        if (!list.length) {
+          wrap.innerHTML = `<div class="card card-compact card-soft" style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">No check-ins yet. Your saved moods will appear here.</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map(m => `
+          <div class="card card-compact flex items-center justify-between flex-wrap gap-3" style="box-shadow: var(--shadow-xs);">
+            <div class="flex items-center gap-3">
+              ${SM.moodPillHTML(m.mood)}
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 600;">Intensity ${m.intensity}/10 <span style="font-weight: 400; color: var(--text-muted);">· ${SM.formatDate(m.date, { month: 'short', day: 'numeric' })}</span></div>
+                ${m.note ? `<div style="font-size: 0.84rem; color: var(--text-soft); margin-top: 2px;">${SM.escapeHTML(m.note)}</div>` : ''}
+                ${m.tags.length ? `<div class="flex flex-wrap gap-1 mt-1">${m.tags.map(t => `<span class="badge">${SM.escapeHTML(t)}</span>`).join('')}</div>` : ''}
+              </div>
+            </div>
+            <button type="button" class="nav-icon-btn" data-del="${m.id}" title="Remove check-in" aria-label="Remove check-in">${SM.ICONS.trash}</button>
+          </div>
+        `).join('');
+
+        wrap.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SM.deleteMood(btn.dataset.del);
+            SM.showToast('Mood log removed', 'lavender');
+            renderRecent();
+          });
+        });
+      }
+
+      document.getElementById('mood-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const note = document.getElementById('mood-note').value;
+        SM.addMood({
+          mood: selectedMood,
+          intensity: slider.value,
+          tags: Array.from(selectedTags),
+          note
+        });
+        SM.showToast('Mood check-in saved gently');
+        document.getElementById('mood-note').value = '';
+        selectedTags.clear();
+        tagList.querySelectorAll('.chip').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        slider.value = 6;
+        updateSliderText();
+        renderRecent();
+      });
+
+      renderRecent();
+    });
+  </script>
+</body>
+</html>

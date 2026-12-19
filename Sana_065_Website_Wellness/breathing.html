@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guided Breathing — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) { }
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container container-narrow">
+      <section class="page-header" style="text-align: center; justify-content: center;">
+        <div>
+          <span class="page-eyebrow">Slow Down</span>
+          <h1 class="page-title">Guided Breathing</h1>
+          <p class="page-subtitle" style="margin: 6px auto 0;">Soften your shoulders, unclench your jaw, and follow the
+            gentle circle.</p>
+        </div>
+      </section>
+
+      <section class="card card-lg card-gradient-calm" style="text-align: center;">
+        <!-- Rhythm Selector -->
+        <div class="flex flex-wrap gap-2" style="justify-content: center; margin-bottom: 24px;" role="group"
+          aria-label="Breathing rhythm">
+          <button type="button" class="chip chip-sky active" data-pattern="box">Box (4 · 4 · 4 · 4)</button>
+          <button type="button" class="chip chip-sky" data-pattern="calm">Relax (4 · 7 · 8)</button>
+          <button type="button" class="chip chip-sky" data-pattern="steady">Steady (5 · 5)</button>
+        </div>
+
+        <!-- Animated Breathing Circle -->
+        <div class="breathing-stage" id="breath-stage">
+          <div class="breath-ring breath-ring-outer" id="ring-outer"></div>
+          <div class="breath-ring breath-ring-mid" id="ring-mid"></div>
+          <div class="breath-circle" id="breath-circle">
+            <span class="breath-phase-text" id="phase-text">Ready</span>
+            <span class="breath-counter" id="phase-count">—</span>
+          </div>
+        </div>
+
+        <p id="breath-instruction"
+          style="color: var(--text-soft); font-size: 0.98rem; max-width: 400px; margin: 0 auto 24px; min-height: 1.6em;">
+          Press Start whenever you feel ready to take a calm breath.
+        </p>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap items-center gap-3" style="justify-content: center;">
+          <button type="button" id="breath-toggle" class="btn btn-primary btn-lg"
+            style="min-width: 148px;">Start</button>
+          <button type="button" id="breath-reset" class="btn btn-soft btn-lg">Reset</button>
+        </div>
+
+        <!-- Ambient Rain Toggle (Zero-Dependency Web Audio API) -->
+        <div class="flex items-center gap-2" style="justify-content: center; margin-top: 18px;">
+          <button type="button" id="rain-toggle" class="chip chip-sky" aria-pressed="false"
+            style="padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+              <path d="M8 19v2M12 17v4M16 19v2" />
+            </svg>
+            <span id="rain-label">Ambient Rain: Off</span>
+          </button>
+        </div>
+
+        <!-- Session Stats -->
+        <div class="flex flex-wrap gap-4"
+          style="justify-content: center; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border);">
+          <div>
+            <div
+              style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600;">
+              Cycles</div>
+            <div class="font-serif" style="font-size: 1.5rem;" id="cycle-count">0</div>
+          </div>
+          <div style="width: 1px; background: var(--border);"></div>
+          <div>
+            <div
+              style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600;">
+              Session Time</div>
+            <div class="font-serif" style="font-size: 1.5rem; font-variant-numeric: tabular-nums;" id="session-time">
+              00:00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gentle Tips -->
+      <section class="grid grid-3 mt-4">
+        <div class="card card-compact card-hover card-sky">
+          <div class="card-title" style="font-size: 0.95rem;">Breathe low</div>
+          <p class="card-desc mt-1">Let your belly gently rise rather than lifting your chest.</p>
+        </div>
+        <div class="card card-compact card-hover card-sage">
+          <div class="card-title" style="font-size: 0.95rem;">Easy exhale</div>
+          <p class="card-desc mt-1">Release the breath slowly through softly parted lips.</p>
+        </div>
+        <div class="card card-compact card-hover card-peach">
+          <div class="card-title" style="font-size: 0.95rem;">No pressure</div>
+          <p class="card-desc mt-1">If a count feels long, switch to Steady (5 · 5) anytime.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const PATTERNS = {
+        box: [
+          { label: 'Inhale', seconds: 4, scale: 1.24, outer: 1.06, mid: 1.12, note: 'Breathe in slowly through your nose.', exhale: false },
+          { label: 'Hold', seconds: 4, scale: 1.24, outer: 1.06, mid: 1.12, note: 'Rest softly with lungs gently full.', exhale: false },
+          { label: 'Exhale', seconds: 4, scale: 0.80, outer: 0.72, mid: 0.74, note: 'Release the breath smoothly and quietly.', exhale: true },
+          { label: 'Hold', seconds: 4, scale: 0.80, outer: 0.72, mid: 0.74, note: 'Pause gently before the next breath.', exhale: true }
+        ],
+        calm: [
+          { label: 'Inhale', seconds: 4, scale: 1.24, outer: 1.06, mid: 1.12, note: 'Inhale softly through your nose.', exhale: false },
+          { label: 'Hold', seconds: 7, scale: 1.24, outer: 1.06, mid: 1.12, note: 'Let your shoulders drop as you hold lightly.', exhale: false },
+          { label: 'Exhale', seconds: 8, scale: 0.80, outer: 0.72, mid: 0.74, note: 'Exhale slowly and completely.', exhale: true }
+        ],
+        steady: [
+          { label: 'Inhale', seconds: 5, scale: 1.22, outer: 1.05, mid: 1.10, note: 'Draw in a smooth, unhurried breath.', exhale: false },
+          { label: 'Exhale', seconds: 5, scale: 0.82, outer: 0.72, mid: 0.74, note: 'Let go of tension as you breathe out.', exhale: true }
+        ]
+      };
+
+      let patternKey = 'box';
+      let running = false;
+      let phaseIdx = 0;
+      let secLeft = 0;
+      let totalSec = 0;
+      let cycles = 0;
+      let timer = null;
+
+      const stage = document.getElementById('breath-stage');
+      const circle = document.getElementById('breath-circle');
+      const ringOuter = document.getElementById('ring-outer');
+      const ringMid = document.getElementById('ring-mid');
+      const phaseText = document.getElementById('phase-text');
+      const phaseCount = document.getElementById('phase-count');
+      const instruction = document.getElementById('breath-instruction');
+      const toggleBtn = document.getElementById('breath-toggle');
+      const cycleEl = document.getElementById('cycle-count');
+      const timeEl = document.getElementById('session-time');
+
+      function formatTime(s) {
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const sec = String(s % 60).padStart(2, '0');
+        return `${m}:${sec}`;
+      }
+
+      function applyPhase(p, animateDuration) {
+        const dur = `${animateDuration}s`;
+        circle.style.transitionDuration = `${dur}, 1s`;
+        ringOuter.style.transitionDuration = `${dur}, 0.8s`;
+        ringMid.style.transitionDuration = `${dur}, 0.8s`;
+
+        circle.style.transform = `scale(${p.scale})`;
+        ringOuter.style.transform = `scale(${p.outer})`;
+        ringMid.style.transform = `scale(${p.mid})`;
+        stage.classList.toggle('breath-exhale', p.exhale);
+        stage.classList.toggle('breath-inhale', !p.exhale);
+
+        phaseText.textContent = p.label;
+        phaseCount.textContent = secLeft;
+        instruction.textContent = p.note;
+      }
+
+      function tick() {
+        totalSec++;
+        timeEl.textContent = formatTime(totalSec);
+
+        secLeft--;
+        if (secLeft <= 0) {
+          const seq = PATTERNS[patternKey];
+          phaseIdx = (phaseIdx + 1) % seq.length;
+          if (phaseIdx === 0) {
+            cycles++;
+            cycleEl.textContent = cycles;
+          }
+          const next = seq[phaseIdx];
+          secLeft = next.seconds;
+          applyPhase(next, next.seconds);
+        } else {
+          phaseCount.textContent = secLeft;
+        }
+      }
+
+      function start() {
+        if (running) return;
+        running = true;
+        toggleBtn.textContent = 'Pause';
+        const current = PATTERNS[patternKey][phaseIdx];
+        if (secLeft <= 0) secLeft = current.seconds;
+        applyPhase(current, secLeft);
+        timer = setInterval(tick, 1000);
+      }
+
+      function pause() {
+        running = false;
+        toggleBtn.textContent = 'Resume';
+        clearInterval(timer);
+        timer = null;
+        instruction.textContent = 'Paused — take your time.';
+      }
+
+      function reset() {
+        running = false;
+        clearInterval(timer);
+        timer = null;
+        phaseIdx = 0;
+        secLeft = 0;
+        totalSec = 0;
+        cycles = 0;
+        toggleBtn.textContent = 'Start';
+        cycleEl.textContent = '0';
+        timeEl.textContent = '00:00';
+        phaseText.textContent = 'Ready';
+        phaseCount.textContent = '—';
+        instruction.textContent = 'Press Start whenever you feel ready to take a calm breath.';
+        stage.classList.remove('breath-exhale', 'breath-inhale');
+        circle.style.transitionDuration = '0.6s';
+        ringOuter.style.transitionDuration = '0.6s';
+        ringMid.style.transitionDuration = '0.6s';
+        circle.style.transform = 'scale(0.84)';
+        ringOuter.style.transform = 'scale(0.72)';
+        ringMid.style.transform = 'scale(0.74)';
+      }
+
+      toggleBtn.addEventListener('click', () => (running ? pause() : start()));
+      document.getElementById('breath-reset').addEventListener('click', reset);
+
+      document.querySelectorAll('[data-pattern]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          patternKey = btn.dataset.pattern;
+          document.querySelectorAll('[data-pattern]').forEach(b => b.classList.toggle('active', b === btn));
+          reset();
+        });
+      });
+
+      /* Ambient Rain (Web Audio API - gentle filtered brown noise) */
+      const rainBtn = document.getElementById('rain-toggle');
+      const rainLabel = document.getElementById('rain-label');
+      let audioCtx = null;
+      let rainGain = null;
+      let rainOn = false;
+
+      function initRain() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return false;
+        audioCtx = new AudioContext();
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.2;
+        }
+        const source = audioCtx.createBufferSource();
+        source.buffer = noiseBuffer;
+        source.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0;
+
+        source.connect(filter);
+        filter.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        source.start(0);
+        return true;
+      }
+
+      rainBtn.addEventListener('click', () => {
+        if (!audioCtx && !initRain()) {
+          window.SereneMind?.showToast('Audio is not supported in this browser', 'lavender');
+          return;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        rainOn = !rainOn;
+        const now = audioCtx.currentTime;
+        rainGain.gain.cancelScheduledValues(now);
+        rainGain.gain.setTargetAtTime(rainOn ? 0.22 : 0, now, 0.25);
+
+        rainBtn.classList.toggle('active', rainOn);
+        rainBtn.setAttribute('aria-pressed', String(rainOn));
+        rainLabel.textContent = rainOn ? 'Ambient Rain: On' : 'Ambient Rain: Off';
+      });
+    });
+  </script>
+</body>
+
+</html>

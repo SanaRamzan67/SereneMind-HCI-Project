@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History & Calendar — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) { }
+    })();
+  </script>
+  <style>
+    .undo-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--text, #334155);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      font-size: 0.92rem;
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .undo-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .undo-toast-btn {
+      background: #9EC1CF;
+      color: #1E293B;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .undo-toast-btn:hover {
+      background: #E8B4A0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Past Reflections</span>
+          <h1 class="page-title">History & Calendar</h1>
+          <p class="page-subtitle">Revisit saved journal entries and mood check-ins at your own pace.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="mood-logger.html" class="btn btn-soft btn-sm">+ Mood</a>
+          <a href="journal.html" class="btn btn-primary btn-sm">+ Journal</a>
+        </div>
+      </section>
+
+      <section class="grid grid-asymmetric" style="grid-template-columns: minmax(0, 320px) minmax(0, 1fr);">
+        <!-- Left Calendar Sidebar -->
+        <aside class="flex-col gap-3">
+          <div class="card card-compact">
+            <div class="flex items-center justify-between mb-3">
+              <button type="button" id="cal-prev" class="nav-icon-btn" aria-label="Previous month">←</button>
+              <strong id="cal-month-label" class="font-serif" style="font-size: 1.08rem;"></strong>
+              <button type="button" id="cal-next" class="nav-icon-btn" aria-label="Next month">→</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div id="cal-grid" class="cal-grid mt-1"></div>
+            <div class="flex items-center justify-between mt-3"
+              style="padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted);">
+              <span>Dots mark logged days</span>
+              <button type="button" id="cal-clear-date" class="btn btn-ghost btn-sm"
+                style="padding: 4px 8px; font-size: 0.78rem; display: none;">Show all</button>
+            </div>
+          </div>
+
+          <div class="card card-compact card-soft">
+            <div class="card-label mb-2">Filter by mood</div>
+            <div class="flex flex-wrap gap-2" id="mood-filters"></div>
+          </div>
+        </aside>
+
+        <!-- Right Entries Column -->
+        <div class="flex-col gap-3">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex gap-2" role="tablist" aria-label="Entry type">
+              <button type="button" class="chip chip-sage active" data-tab="journals" role="tab"
+                aria-selected="true">Journal Entries</button>
+              <button type="button" class="chip chip-sage" data-tab="moods" role="tab" aria-selected="false">Mood
+                Logs</button>
+            </div>
+            <span id="results-count" style="font-size: 0.85rem; color: var(--text-muted);">0 entries</span>
+          </div>
+
+          <div id="entries-list" class="flex-col gap-3"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full Entry Reading Modal -->
+  <div id="entry-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div id="modal-meta" class="flex items-center flex-wrap gap-2"></div>
+        <button type="button" id="modal-close" class="nav-icon-btn" aria-label="Close entry">×</button>
+      </div>
+      <h2 id="modal-title" class="font-serif" style="font-size: 1.6rem;"></h2>
+      <p id="modal-content" style="margin-top: 16px; color: var(--text); white-space: pre-wrap; line-height: 1.85;"></p>
+      <div class="flex justify-between items-center mt-4"
+        style="padding-top: 16px; border-top: 1px solid var(--border);">
+        <button type="button" id="modal-delete" class="btn btn-danger-soft btn-sm">Delete Entry</button>
+        <button type="button" id="modal-done" class="btn btn-soft btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Undo Toast -->
+  <div id="undo-toast" class="undo-toast" role="status" aria-live="polite">
+    <span id="undo-toast-msg">Entry deleted</span>
+    <button type="button" id="undo-toast-btn" class="undo-toast-btn">Undo</button>
+  </div>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+
+      let activeTab = 'journals';
+      let activeMood = 'all';
+      let selectedDate = null;
+      let modalEntryId = null;
+
+      /* Undo Toast state */
+      let lastDeleted = null;
+      let undoTimer = null;
+      const undoToast = document.getElementById('undo-toast');
+      const undoMsg = document.getElementById('undo-toast-msg');
+      const undoBtn = document.getElementById('undo-toast-btn');
+
+      function showUndoToast(type, item, label) {
+        lastDeleted = { type, item };
+        undoMsg.textContent = label;
+        undoToast.classList.add('show');
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => {
+          undoToast.classList.remove('show');
+          lastDeleted = null;
+        }, 5000);
+      }
+
+      undoBtn.addEventListener('click', () => {
+        if (!lastDeleted) return;
+        const key = lastDeleted.type === 'journal' ? 'serenemind_journals' : 'serenemind_moods';
+        try {
+          const list = JSON.parse(localStorage.getItem(key) || '[]');
+          list.unshift(lastDeleted.item);
+          localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) { }
+        clearTimeout(undoTimer);
+        undoToast.classList.remove('show');
+        lastDeleted = null;
+        SM.showToast('Entry restored');
+        renderCalendar();
+        renderList();
+      });
+
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth();
+
+      // Mood filter chips
+      const filterWrap = document.getElementById('mood-filters');
+      filterWrap.innerHTML = `<button type="button" class="chip active" data-mood="all">All</button>` +
+        SM.MOOD_LIST.map(m => `<button type="button" class="chip" data-mood="${m.key}">${m.label}</button>`).join('');
+
+      filterWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        activeMood = chip.dataset.mood;
+        filterWrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.mood === activeMood));
+        renderList();
+      });
+
+      // Tabs
+      document.querySelectorAll('[data-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeTab = tab.dataset.tab;
+          document.querySelectorAll('[data-tab]').forEach(t => {
+            const isActive = t.dataset.tab === activeTab;
+            t.classList.toggle('active', isActive);
+            t.setAttribute('aria-selected', String(isActive));
+          });
+          renderList();
+        });
+      });
+
+      // Calendar controls
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+      document.getElementById('cal-clear-date').addEventListener('click', () => {
+        selectedDate = null;
+        renderCalendar();
+        renderList();
+      });
+
+      function renderCalendar() {
+        const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        document.getElementById('cal-month-label').textContent = label;
+
+        const moodByDate = {};
+        SM.getMoods().forEach(m => { if (!moodByDate[m.date]) moodByDate[m.date] = m.mood; });
+        const journalDates = new Set(SM.getJournals().map(j => j.date));
+
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const today = SM.todayStr();
+
+        const cells = [];
+        for (let i = 0; i < firstDay; i++) cells.push('<span class="cal-day empty"></span>');
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const mKey = moodByDate[dateStr];
+          const hasJournal = journalDates.has(dateStr);
+          const dotColor = mKey ? SM.MOODS[mKey].color : (hasJournal ? 'var(--sage)' : '');
+          cells.push(`
+            <button type="button" class="cal-day ${dateStr === today ? 'today' : ''} ${dateStr === selectedDate ? 'selected' : ''}" data-date="${dateStr}">
+              <span>${d}</span>
+              ${dotColor ? `<span class="cal-dot" style="background: ${dateStr === selectedDate ? '#fff' : dotColor};"></span>` : ''}
+            </button>
+          `);
+        }
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = cells.join('');
+        grid.querySelectorAll('[data-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDate = selectedDate === btn.dataset.date ? null : btn.dataset.date;
+            renderCalendar();
+            renderList();
+          });
+        });
+
+        document.getElementById('cal-clear-date').style.display = selectedDate ? 'inline-flex' : 'none';
+      }
+
+      // Modal helpers
+      const modal = document.getElementById('entry-modal');
+      const closeModal = () => { modal.classList.remove('open'); modalEntryId = null; };
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-done').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      document.getElementById('modal-delete').addEventListener('click', () => {
+        if (!modalEntryId) return;
+        const item = SM.getJournals().find(j => j.id === modalEntryId);
+        SM.deleteJournal(modalEntryId);
+        closeModal();
+        renderCalendar();
+        renderList();
+        if (item) showUndoToast('journal', item, 'Journal entry deleted');
+      });
+
+      function openJournalModal(entry) {
+        modalEntryId = entry.id;
+        document.getElementById('modal-meta').innerHTML = `
+          ${SM.moodPillHTML(entry.mood)}
+          <span style="font-size: 0.84rem; color: var(--text-muted);">${SM.formatDate(entry.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
+        `;
+        document.getElementById('modal-title').textContent = entry.title;
+        document.getElementById('modal-content').textContent = entry.content;
+        modal.classList.add('open');
+      }
+
+      function renderList() {
+        const listEl = document.getElementById('entries-list');
+        const raw = activeTab === 'journals' ? SM.getJournals() : SM.getMoods();
+        const filtered = raw.filter(item => {
+          if (activeMood !== 'all' && item.mood !== activeMood) return false;
+          if (selectedDate && item.date !== selectedDate) return false;
+          return true;
+        });
+
+        document.getElementById('results-count').textContent =
+          `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}${selectedDate ? ' on ' + SM.formatDate(selectedDate, { month: 'short', day: 'numeric' }) : ''}`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="card empty-state">
+              <div class="empty-icon">${SM.ICONS.pen}</div>
+              <div class="empty-title">No ${activeTab === 'journals' ? 'journal entries' : 'mood logs'} found</div>
+              <p class="empty-desc">Try clearing filters, adding a new reflection, or loading gentle sample entries.</p>
+              <div class="flex flex-wrap gap-2 mt-2" style="justify-content: center;">
+                <a href="${activeTab === 'journals' ? 'journal.html' : 'mood-logger.html'}" class="btn btn-primary btn-sm">Add New</a>
+                ${raw.length === 0 ? `<button type="button" id="history-demo-btn" class="btn btn-soft btn-sm">Load Sample Data</button>` : `<button type="button" id="reset-filters-btn" class="btn btn-soft btn-sm">Clear Filters</button>`}
+              </div>
+            </div>
+          `;
+          document.getElementById('history-demo-btn')?.addEventListener('click', () => {
+            SM.seedSampleData();
+            SM.showToast('Sample data loaded');
+            renderCalendar();
+            renderList();
+          });
+          document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
+            activeMood = 'all';
+            selectedDate = null;
+            filterWrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.mood === 'all'));
+            renderCalendar();
+            renderList();
+          });
+          return;
+        }
+
+        if (activeTab === 'journals') {
+          listEl.innerHTML = filtered.map(j => `
+            <article class="card card-hover">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div class="flex items-center flex-wrap gap-2">
+                  ${SM.moodPillHTML(j.mood)}
+                  <span style="font-size: 0.84rem; color: var(--text-muted);">${SM.formatDate(j.date)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="btn btn-ghost btn-sm" data-read="${j.id}">Read</button>
+                  <button type="button" class="nav-icon-btn" data-del-jrn="${j.id}" aria-label="Delete entry" title="Delete entry">${SM.ICONS.trash}</button>
+                </div>
+              </div>
+              <h3 class="font-serif" style="font-size: 1.32rem; cursor: pointer;" data-read="${j.id}">${SM.escapeHTML(j.title)}</h3>
+              <p class="card-desc mt-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">${SM.escapeHTML(j.content)}</p>
+            </article>
+          `).join('');
+
+          listEl.querySelectorAll('[data-read]').forEach(el => {
+            el.addEventListener('click', () => {
+              const found = filtered.find(x => x.id === el.dataset.read);
+              if (found) openJournalModal(found);
+            });
+          });
+          listEl.querySelectorAll('[data-del-jrn]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = filtered.find(x => x.id === btn.dataset.delJrn);
+              SM.deleteJournal(btn.dataset.delJrn);
+              renderCalendar();
+              renderList();
+              if (item) showUndoToast('journal', item, 'Journal entry deleted');
+            });
+          });
+        } else {
+          listEl.innerHTML = filtered.map(m => `
+            <article class="card card-compact flex items-center justify-between flex-wrap gap-3">
+              <div class="flex items-center gap-3">
+                ${SM.moodPillHTML(m.mood)}
+                <div>
+                  <div style="font-weight: 600; font-size: 0.94rem;">Intensity ${m.intensity}/10 <span style="font-weight: 400; color: var(--text-muted);">· ${SM.formatDate(m.date)}</span></div>
+                  ${m.note ? `<p class="card-desc mt-1">${SM.escapeHTML(m.note)}</p>` : ''}
+                  ${m.tags.length ? `<div class="flex flex-wrap gap-1 mt-1">${m.tags.map(t => `<span class="badge">${SM.escapeHTML(t)}</span>`).join('')}</div>` : ''}
+                </div>
+              </div>
+              <button type="button" class="nav-icon-btn" data-del-mood="${m.id}" aria-label="Delete mood log" title="Delete mood log">${SM.ICONS.trash}</button>
+            </article>
+          `).join('');
+
+          listEl.querySelectorAll('[data-del-mood]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = filtered.find(x => x.id === btn.dataset.delMood);
+              SM.deleteMood(btn.dataset.delMood);
+              renderCalendar();
+              renderList();
+              if (item) showUndoToast('mood', item, 'Mood log deleted');
+            });
+          });
+        }
+      }
+
+      renderCalendar();
+      renderList();
+    });
+  </script>
+</body>
+
+</html>

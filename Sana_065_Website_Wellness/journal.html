@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journal — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container container-narrow">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Distraction-Free Writing</span>
+          <h1 class="page-title">Write freely</h1>
+          <p class="page-subtitle">A quiet page for whatever is on your mind today.</p>
+        </div>
+        <a href="history.html" class="btn btn-soft btn-sm">Past Entries &rarr;</a>
+      </section>
+
+      <!-- Save Confirmation Banner -->
+      <div id="save-banner" class="card card-compact card-sage mb-3" style="display: none;">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-sage" style="width: 34px; height: 34px; justify-content: center; border-radius: 50%; padding: 0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+            </span>
+            <div>
+              <div style="font-weight: 600; font-size: 0.94rem;">Entry saved safely</div>
+              <div style="font-size: 0.84rem; color: var(--text-soft);">Stored privately in your browser.</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href="history.html" class="btn btn-soft btn-sm">View History</a>
+            <button type="button" id="new-entry-btn" class="btn btn-primary btn-sm">Write Another</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Writing Paper -->
+      <form id="journal-form" class="journal-paper">
+        <!-- Top Meta Row -->
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <label for="journal-date" class="sr-only">Entry Date</label>
+            <input type="date" id="journal-date" class="input" style="width: auto; padding: 8px 12px; font-size: 0.88rem; border-radius: var(--radius-pill);" />
+          </div>
+          <button type="button" id="prompt-btn" class="btn btn-ghost btn-sm" style="color: var(--lavender-dark);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
+            Gentle prompt
+          </button>
+        </div>
+
+        <p id="prompt-hint" style="display: none; font-style: italic; font-family: var(--font-serif); color: var(--peach-dark); background: var(--peach-soft); padding: 12px 16px; border-radius: var(--radius-md); font-size: 0.94rem; margin-bottom: 14px;"></p>
+
+        <!-- Title -->
+        <label for="journal-title" class="sr-only">Entry Title</label>
+        <input type="text" id="journal-title" class="journal-title-input" placeholder="Give this moment a short title..." maxlength="120" />
+
+        <div class="journal-divider"></div>
+
+        <!-- Writing Body -->
+        <label for="journal-content" class="sr-only">Journal Reflection</label>
+        <textarea id="journal-content" class="journal-body-input" placeholder="Begin wherever you are. No need to edit or rush..."></textarea>
+
+        <!-- Mood Tag & Save Footer -->
+        <div class="journal-divider"></div>
+        <div class="flex-col gap-3">
+          <div>
+            <div class="field-label mb-2" style="font-size: 0.84rem; color: var(--text-soft);">Mood tag</div>
+            <div class="flex flex-wrap gap-2" id="journal-moods"></div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3 mt-2">
+            <span id="word-count" style="font-size: 0.82rem; color: var(--text-muted);">0 words</span>
+            <div class="flex gap-2">
+              <button type="button" id="clear-draft-btn" class="btn btn-ghost btn-sm">Clear</button>
+              <button type="submit" class="btn btn-primary btn-lg">Save Entry</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+      const PROMPTS = [
+        'What felt gentle or comforting today, even if it was small?',
+        'If you could set one heavy thought down for tonight, what would it be?',
+        'What does your mind or body need a little more of right now?',
+        'Write three things you notice around you that bring calm.',
+        'What would you say to a close friend who felt the way you do today?'
+      ];
+
+      let selectedMood = 'calm';
+      let promptIdx = -1;
+
+      const dateInput = document.getElementById('journal-date');
+      const titleInput = document.getElementById('journal-title');
+      const bodyInput = document.getElementById('journal-content');
+      const wordCountEl = document.getElementById('word-count');
+      const saveBanner = document.getElementById('save-banner');
+
+      dateInput.value = SM.todayStr();
+
+      // Mood tag chips
+      const moodWrap = document.getElementById('journal-moods');
+      moodWrap.innerHTML = SM.MOOD_LIST.map(m => `
+        <button type="button" class="chip chip-sage ${m.key === selectedMood ? 'selected' : ''}" data-mood="${m.key}" aria-pressed="${m.key === selectedMood}">
+          ${m.label}
+        </button>
+      `).join('');
+
+      moodWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        selectedMood = chip.dataset.mood;
+        moodWrap.querySelectorAll('.chip').forEach(c => {
+          const active = c.dataset.mood === selectedMood;
+          c.classList.toggle('selected', active);
+          c.setAttribute('aria-pressed', String(active));
+        });
+      });
+
+      // Gentle prompt cycler
+      const promptHint = document.getElementById('prompt-hint');
+      document.getElementById('prompt-btn').addEventListener('click', () => {
+        promptIdx = (promptIdx + 1) % PROMPTS.length;
+        promptHint.textContent = PROMPTS[promptIdx];
+        promptHint.style.display = 'block';
+      });
+
+      // Live word count
+      const updateWords = () => {
+        const words = bodyInput.value.trim() ? bodyInput.value.trim().split(/\s+/).length : 0;
+        wordCountEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      };
+      bodyInput.addEventListener('input', updateWords);
+
+      // Clear draft
+      document.getElementById('clear-draft-btn').addEventListener('click', () => {
+        titleInput.value = '';
+        bodyInput.value = '';
+        promptHint.style.display = 'none';
+        updateWords();
+        titleInput.focus();
+      });
+
+      // Write another
+      document.getElementById('new-entry-btn').addEventListener('click', () => {
+        saveBanner.style.display = 'none';
+        titleInput.value = '';
+        bodyInput.value = '';
+        dateInput.value = SM.todayStr();
+        updateWords();
+        titleInput.focus();
+      });
+
+      // Save entry
+      document.getElementById('journal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const content = bodyInput.value.trim();
+        const title = titleInput.value.trim();
+        if (!content && !title) {
+          SM.showToast('Write a few words before saving', 'lavender');
+          bodyInput.focus();
+          return;
+        }
+        SM.addJournal({
+          title: title || 'Untitled reflection',
+          content: content || title,
+          mood: selectedMood,
+          date: dateInput.value || SM.todayStr()
+        });
+        SM.showToast('Journal entry saved');
+        saveBanner.style.display = 'block';
+        titleInput.value = '';
+        bodyInput.value = '';
+        updateWords();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>

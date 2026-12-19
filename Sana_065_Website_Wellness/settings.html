@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings &amp; Theme — SereneMind</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('serenemind_settings') || '{}');
+        document.documentElement.setAttribute('data-theme', s.theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-font-size', s.fontSize || 'medium');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-header"></div>
+
+  <main class="page-main">
+    <div class="container container-narrow">
+      <section class="page-header">
+        <div>
+          <span class="page-eyebrow">Preferences</span>
+          <h1 class="page-title">Settings &amp; Theme</h1>
+          <p class="page-subtitle">Shape SereneMind so it feels quiet, legible, and comfortable for your eyes.</p>
+        </div>
+      </section>
+
+      <div class="flex-col gap-4">
+        <!-- Appearance Card -->
+        <section class="card flex-col gap-4">
+          <h2 class="card-title">Appearance</h2>
+
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div style="font-weight: 600;">Calm Dark Mode</div>
+              <div class="card-desc">Switch between soft warm cream and restful slate night tones.</div>
+            </div>
+            <label class="switch" aria-label="Toggle Calm Dark Mode">
+              <input type="checkbox" id="dark-mode-toggle" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div style="height: 1px; background: var(--border);"></div>
+
+          <div>
+            <div style="font-weight: 600; margin-bottom: 10px;">SereneMind Pastel Palette</div>
+            <div class="palette-swatches">
+              <span class="palette-swatch"><span class="palette-dot" style="background: #6B9080;"></span>Sage</span>
+              <span class="palette-swatch"><span class="palette-dot" style="background: #9B8EA9;"></span>Lavender</span>
+              <span class="palette-swatch"><span class="palette-dot" style="background: #E8B4A0;"></span>Soft Peach</span>
+              <span class="palette-swatch"><span class="palette-dot" style="background: #9EC1CF;"></span>Sky Blue</span>
+            </div>
+          </div>
+
+          <div style="height: 1px; background: var(--border);"></div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <div style="font-weight: 600;">Reading Font Size</div>
+              <div class="card-desc">Adjust text comfort across every page.</div>
+            </div>
+            <div class="flex gap-2" id="font-size-group" role="group" aria-label="Font size">
+              <button type="button" class="chip chip-sage" data-size="small">Small</button>
+              <button type="button" class="chip chip-sage" data-size="medium">Medium</button>
+              <button type="button" class="chip chip-sage" data-size="large">Large</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Card -->
+        <section class="card">
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
+            <div>
+              <h2 class="card-title">Account &amp; Profile</h2>
+              <p class="card-desc" id="profile-email-display">Demo prototype: accounts stored locally in browser.</p>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-outline btn-sm" style="display: none;">Log Out</button>
+          </div>
+          <form id="profile-form" class="flex flex-wrap gap-2">
+            <label for="profile-name" class="sr-only">Display name</label>
+            <input type="text" id="profile-name" class="input" style="flex: 1; min-width: 200px;" placeholder="Your name" />
+            <button type="submit" class="btn btn-primary">Save Name</button>
+          </form>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 12px;">
+            Demo prototype: accounts stored locally in browser.
+          </p>
+        </section>
+
+        <!-- Keyboard Shortcuts Card -->
+        <section class="card card-compact">
+          <h2 class="card-title mb-2">Keyboard Shortcuts</h2>
+          <div class="shortcut-row">
+            <span>Open Dashboard</span>
+            <span><kbd class="kbd">Alt</kbd> + <kbd class="kbd">D</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Open Journal</span>
+            <span><kbd class="kbd">Alt</kbd> + <kbd class="kbd">J</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Open Guided Breathing</span>
+            <span><kbd class="kbd">Alt</kbd> + <kbd class="kbd">B</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Close modal or menu</span>
+            <span><kbd class="kbd">Esc</kbd></span>
+          </div>
+        </section>
+
+        <!-- Data & Privacy Card -->
+        <section class="card flex-col gap-4">
+          <div>
+            <h2 class="card-title">Your Journal Data</h2>
+            <p class="card-desc mt-1">All entries are saved locally in your browser's storage. Currently storing <strong id="data-summary">0 moods · 0 journal entries</strong>.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="export-txt-btn" class="btn btn-soft">
+              Export Journal (.txt)
+            </button>
+            <button type="button" id="export-json-btn" class="btn btn-soft">
+              Export Backup (.json)
+            </button>
+            <button type="button" id="seed-data-btn" class="btn btn-outline">
+              Load Sample Data
+            </button>
+          </div>
+
+          <div style="height: 1px; background: var(--border);"></div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <div style="font-weight: 600; color: var(--danger);">Clear all local data</div>
+              <div class="card-desc">Removes saved moods, journal entries, habits, and profile from this device.</div>
+            </div>
+            <button type="button" id="clear-data-btn" class="btn btn-danger-soft btn-sm">Clear Data</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card" style="max-width: 420px;">
+      <h2 id="confirm-title" class="font-serif" style="font-size: 1.5rem;">Clear all data?</h2>
+      <p class="card-desc mt-2">This will permanently remove your mood logs, journal entries, and custom habits stored on this browser. Consider exporting a backup first.</p>
+      <div class="flex justify-between gap-2 mt-4">
+        <button type="button" id="cancel-clear-btn" class="btn btn-soft">Cancel</button>
+        <button type="button" id="confirm-clear-btn" class="btn btn-danger-soft" style="background: var(--danger); color: #fff;">Yes, Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const SM = window.SereneMind;
+
+      const darkToggle = document.getElementById('dark-mode-toggle');
+      const fontButtons = document.querySelectorAll('[data-size]');
+      const nameInput = document.getElementById('profile-name');
+      const modal = document.getElementById('confirm-modal');
+
+      function syncUI() {
+        const settings = SM.getSettings();
+        darkToggle.checked = settings.theme === 'dark';
+        fontButtons.forEach(b => b.classList.toggle('active', b.dataset.size === settings.fontSize));
+        const curr = SM.getCurrentUser();
+        const user = curr || SM.getUser();
+        nameInput.value = user && user.name ? user.name : '';
+        const emailEl = document.getElementById('profile-email-display');
+        const logoutBtn = document.getElementById('logout-btn');
+        if (curr && curr.email) {
+          emailEl.textContent = `Signed in as ${curr.name} (${curr.email})`;
+          logoutBtn.style.display = 'inline-flex';
+        } else {
+          emailEl.textContent = 'Guest session on this device.';
+          logoutBtn.style.display = 'none';
+        }
+        document.getElementById('data-summary').textContent =
+          `${SM.getMoods().length} moods · ${SM.getJournals().length} journal entries`;
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        SM.logOut();
+        nameInput.value = '';
+        window.location.href = 'index.html';
+      });
+
+      darkToggle.addEventListener('change', () => {
+        const theme = darkToggle.checked ? 'dark' : 'light';
+        SM.saveSettings({ theme });
+        SM.showToast(theme === 'dark' ? 'Calm dark mode enabled' : 'Warm cream theme enabled', 'lavender');
+      });
+
+      fontButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fontSize = btn.dataset.size;
+          SM.saveSettings({ fontSize });
+          syncUI();
+          SM.showToast(`Font size set to ${fontSize}`);
+        });
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) return;
+        SM.saveUser(name);
+        SM.renderChrome();
+        SM.showToast(`Hello, ${name}`);
+      });
+
+      document.getElementById('export-txt-btn').addEventListener('click', () => {
+        SM.exportData('txt');
+        SM.showToast('Journal exported as .txt');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        SM.exportData('json');
+        SM.showToast('Backup exported as .json');
+      });
+
+      document.getElementById('seed-data-btn').addEventListener('click', () => {
+        SM.seedSampleData();
+        syncUI();
+        SM.showToast('Sample wellness entries added');
+      });
+
+      document.getElementById('clear-data-btn').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('cancel-clear-btn').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+
+      document.getElementById('confirm-clear-btn').addEventListener('click', () => {
+        SM.clearAllData();
+        modal.classList.remove('open');
+        SM.renderChrome();
+        syncUI();
+        SM.showToast('All local data cleared', 'lavender');
+      });
+
+      syncUI();
+    });
+  </script>
+</body>
+</html>
